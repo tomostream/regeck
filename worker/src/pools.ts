@@ -89,10 +89,11 @@ export const WATCH = [
   "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4", // JLP
   "TNSRxcUxoT9xBG3de7PiJyTDYu7kskLqcpddxnEJAS6", // TNSR
   "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5", // MEW
+  "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump", // ANSEM
 ];
 /** Tickers people ask about most, pinned so a lookalike never wins the search. */
 export const KNOWN: Record<string, string> = {
   bonk: WATCH[0], wif: WATCH[1], dogwifhat: WATCH[1], jup: WATCH[2], jupiter: WATCH[2], ray: WATCH[3], raydium: WATCH[3],
-  pyth: WATCH[4], jto: WATCH[5], jito: WATCH[5], popcat: WATCH[6], jlp: WATCH[7], tnsr: WATCH[8], tensor: WATCH[8], mew: WATCH[9],
+  pyth: WATCH[4], jto: WATCH[5], jito: WATCH[5], popcat: WATCH[6], jlp: WATCH[7], tnsr: WATCH[8], tensor: WATCH[8], mew: WATCH[9], ansem: WATCH[10],
   sol: SOL_MINT, usdc: USDC_MINT,
 };

@@ -17,9 +17,15 @@ Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 
 ![Home](docs/screens/home-desktop.png)
 
+The site shows $ANSEM as its showcase token (mint `9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump`). Every number on it comes from a real Regeck note and a real Jupiter quote for that token.
+
 | The chat: welcome, why it moved, buy | A note | On a phone |
 |---|---|---|
 | ![Chat](docs/screens/chat-flow.png) | ![Note](docs/screens/note-desktop.png) | ![Mobile](docs/screens/home-mobile.png) |
+
+## The site
+
+Static files in [`public/`](public), served from the `site` branch on Hostinger. Clean URLs (`/`, `/note/<id>`), old `.html` and `/n/<id>` URLs redirect with a 301, a styled 404, `sitemap.xml`, `robots.txt`, Open Graph and Twitter cards with a 1200x630 image, and JSON-LD `SoftwareApplication` data. The Worker serves the same files on workers.dev.
 
 ## What it does inside Grok Bot
 

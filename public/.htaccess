@@ -1,7 +1,12 @@
 RedirectMatch 404 /\.git
 Options -Indexes
 RewriteEngine On
-RewriteRule ^n/[A-Za-z0-9]+/?$ /note.html [L]
+# Old .html URLs go to the clean ones
+RewriteCond %{THE_REQUEST} \s/+(index|note|404)\.html[\s?]
+RewriteRule ^(index|note|404)\.html$ / [R=301,L]
+# Note pages: /note/<id> is canonical, /n/<id> redirects to it
+RewriteRule ^n/([A-Za-z0-9]+)/?$ /note/$1 [R=301,L]
+RewriteRule ^note/([A-Za-z0-9]+)/?$ /note.html [L]
 ErrorDocument 404 /404.html
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
@@ -12,4 +17,5 @@ ExpiresActive On
 ExpiresByType font/woff2 "access plus 1 year"
 ExpiresByType image/webp "access plus 1 month"
 ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 week"
 </IfModule>
