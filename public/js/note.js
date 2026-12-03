@@ -72,7 +72,7 @@
     const pills = ["0.05", "0.1", "0.5"].map((a) => el("button", { class: "pill" + (a === amount ? " on" : ""), type: "button", text: a + " SOL", onclick: () => pick(a) }));
     const wl = el("div", { class: "wl" });
     const buyBtn = el("button", { class: "btn", type: "button", text: "Connect wallet to buy" });
-    const blinkUrl = `${location.origin}/api/actions/buy?mint=${n.mint}`;
+    const blinkUrl = `${C.api || location.origin}/api/actions/buy?mint=${n.mint}`;
     const blink = el("a", { class: "btn ghost sm", href: "https://dial.to/?action=" + encodeURIComponent("solana-action:" + blinkUrl), target: "_blank", rel: "noopener", text: "Open as Blink", onclick: () => track("blink_opened") });
     const phantom = el("a", { class: "btn ghost sm", href: "https://phantom.app/ul/browse/" + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin), text: "Open in Phantom" });
 

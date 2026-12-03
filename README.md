@@ -2,11 +2,14 @@
 
 # Regeck
 
-**Why did it move?** Regeck watches Solana tokens around the clock. When one moves hard, it writes a short note on why, and every number in the note links to the data behind it. You can ask it about any token, read the sources, and buy from the note through Jupiter with your own wallet.
+**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it to your Grok Bot with no code and it answers "why did $BONK move?" with a short note where every number links to its source. A routine watches the market 24/7 and messages you when something on your list moves hard.
 
-It runs two ways: as a web app, and as a Grok Bot template you can add with no code.
+The same engine powers a web app where you can read the notes, ask questions and buy through Jupiter with your own wallet.
 
-Live preview: https://regeck.gooddevweb3.workers.dev
+- Site: https://regeck.tomo-ai.fun
+- API: https://regeck.gooddevweb3.workers.dev
+- Grok Bot template: [`grok-bot/`](grok-bot)
+- Follow on X: https://x.com/tomo_stream
 
 Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 
@@ -15,6 +18,30 @@ Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 | A note | On a phone |
 |---|---|
 | ![Note](docs/screens/note-desktop.png) | ![Mobile](docs/screens/home-mobile.png) |
+
+## What it does inside Grok Bot
+
+| You say | What Regeck does |
+|---|---|
+| Why did $BONK move? | Builds a fresh evidence pack and answers in a few sourced sentences |
+| Any new moves? | Lists the newest notes Regeck wrote on its own |
+| Show the full note | Every figure with its source and the price chart |
+| Who holds $JUP? Any red flags? | Top holders, mint and freeze authority, thin liquidity |
+| Did the whole sector move? | Compares the token with its CoinGecko and onchain categories |
+| Buy 0.1 SOL of $BONK | Hands back a Blink; you review and sign in your own wallet |
+| Tell me when a token I follow moves | A routine checks the feed every 30 minutes and only speaks up when needed |
+
+## Why we built on Grok Bot
+
+- **No-code install.** The template in [`grok-bot/`](grok-bot) adds the Regeck skill and an alert routine. Nothing to host, no key to manage.
+- **Runs 24/7 through routines.** The routine checks the feed on a schedule and messages you only when something new on your watchlist moved.
+- **Reach in the X and Grok ecosystem.** Public figures, quoted as published:
+  - About 117 million monthly users of Grok AI features on 31 March 2026, inside about 550 million monthly users across X and Grok. Source: SpaceX S-1 via [Forbes](https://www.forbes.com/sites/siladityaray/2026/05/21/x-has-550-million-active-users-groks-spicy-mode-may-cause-reputational-harm-spacex-ipo-filing/) and [Social Media Today](https://www.socialmediatoday.com/news/spacex-filing-provides-insight-into-x-grok-and-xai/820945/).
+  - About 800,000 paid weekly Grok Bot users roughly two months after its 11 August 2026 launch, as reported by the press: [Startup Fortune](https://startupfortune.com/elon-musk-admits-grok-bot-costs-too-much-to-run-as-users-hit-weekly-caps/), [DeepToSeek](https://deeptoseek.com/article/115).
+  - 69 public bots from 43 creators in the Grok Bot marketplace on 10 September 2026: [Squad](https://squad.so/resources/grok-bot-directory), [AInspiro](https://www.ainspiro.com/en/news/xai-grok-bot-marketplace-2026/).
+  - xAI has not published a total count of Grok Bot users or bots, so none is claimed here.
+
+The web app and the bot use the same API, so a note read in chat is the same note on the site.
 
 ## How it works
 
@@ -51,14 +78,6 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 - **Buy** uses Jupiter Swap: `/swap/v1/quote` for the route and price impact, `/swap/v1/swap` for the transaction. Slippage is capped at 1.5% and a single buy at 50 SOL.
 - **Wallets** connect through the Wallet Standard (Phantom, Solflare, Backpack and others), using `solana:signAndSendTransaction`. The site ships no wallet SDK and never sees a key.
 - **Blinks**: `/actions.json` and `/api/actions/buy?mint=` follow the Solana Actions spec, so every note can be shared and bought as a Blink.
-
-## Why Grok Bot
-
-- **No-code install.** The template in [`grok-bot/`](grok-bot) adds the Regeck skill and an alert routine. Nothing to host, no key to manage.
-- **Reach.** Grok Bot sits next to Grok and X, where people already argue about why a token moved. A sourced answer is one message away.
-- **24/7.** The routine checks the feed on a schedule and only speaks up when something new on your watchlist moved.
-
-The web app and the bot use the same API, so a note read in chat is the same note on the site.
 
 ## API
 

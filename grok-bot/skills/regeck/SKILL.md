@@ -7,7 +7,7 @@ description: Use when the owner asks why a Solana token moved, what a token is d
 
 Regeck explains sharp Solana token moves with numbers that each link to a source. You call its public API; no key is needed.
 
-Base URL: `https://regeck.gooddevweb3.workers.dev`
+Base URL (API): `https://regeck.gooddevweb3.workers.dev`. Website: `https://regeck.tomo-ai.fun`.
 
 ## Calls
 
@@ -35,4 +35,4 @@ Fetch with WebFetch or `curl -s`. Encode the question in the URL.
 
 - 404 `token_not_found`: ask for the mint address.
 - 429: wait a minute and retry once.
-- Anything else: say Regeck did not answer and share the site link `https://regeck.gooddevweb3.workers.dev`.
+- Anything else: say Regeck did not answer and share the site link `https://regeck.tomo-ai.fun`.

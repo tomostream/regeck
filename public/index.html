@@ -1,28 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0c"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/img/regeck-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/regeck-icon-180.png"><link rel="manifest" href="/site.webmanifest"><link rel="preload" href="/fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=3">
-<title>Regeck: why did it move?</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0c"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://regeck.gooddevweb3.workers.dev https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/img/regeck-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/regeck-icon-180.png"><link rel="manifest" href="/site.webmanifest"><link rel="preload" href="/fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
+<title>Regeck: built on Grok Bot with CoinGecko API data</title>
 <meta name="description" content="Regeck watches tokens around the clock and explains sharp moves in a short note where every number links to its source. Ask it anything, or run it in your Grok Bot.">
-<meta property="og:title" content="Regeck: why did it move?">
-<meta property="og:description" content="Sharp moves, explained with sourced numbers. Ask it, or run it in your Grok Bot.">
-<meta property="og:image" content="/img/og.png">
+<meta property="og:title" content="Regeck, built on Grok Bot with CoinGecko API data">
+<meta property="og:description" content="A Grok Bot that explains why Solana tokens moved, with every number linked to its source.">
+<meta property="og:image" content="https://regeck.tomo-ai.fun/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<header class="nav"><div class="wrap"><a class="brand" href="/"><img src="/img/regeck-mark.svg" alt="" width="30" height="30">Regeck</a><nav><a href="/#feed">Feed</a><a href="/#ask">Ask</a><a href="/#grok-bot">Grok Bot</a><a href="/#skills">Skills</a><a href="/#stats">Stats</a></nav><div class="right"><a class="gh" href="https://github.com/tomostream/regeck" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="btn sm" href="/#grok-bot">Add to Grok Bot</a></div></div></header>
+<header class="nav"><div class="nav-in"><a class="brand" href="/"><img src="/img/regeck-mark.svg" alt="" width="28" height="28">Regeck</a><nav class="links" aria-label="Main"><a href="/#skills">What it does</a><a href="/#grok-bot">Why Grok Bot</a><a href="/#feed">Feed</a><a href="/#ask">Ask</a><a href="/#stats">Stats</a></nav><div class="nav-r"><a class="gh" href="https://github.com/tomostream/regeck" target="_blank" rel="noopener" aria-label="Regeck on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><a class="mini ghostm" href="https://x.com/tomo_stream" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="mini" href="/#grok-bot">Add to Grok Bot</a></div></div></header>
 <main>
   <section class="hero">
     <div class="media"><img id="heroimg" src="/img/hero-eye.webp" srcset="/img/hero-eye-960.webp 960w, /img/hero-eye.webp 1280w" sizes="100vw" alt="" fetchpriority="high"></div>
     <div class="wrap">
-      <h1>Every sharp move, <em>rechecked.</em></h1>
-      <p class="lead">Regeck watches Solana tokens around the clock. When one moves hard, it writes a short note on why, and every number in it links to the data behind it.</p>
+      <h1>Regeck, built on <em>Grok Bot</em> with CoinGecko API data</h1>
+      <p class="lead">A Grok Bot that watches Solana tokens around the clock and explains why they moved, with every number linked to its source.</p>
+      <div class="cta"><a class="btn solid" href="https://github.com/tomostream/regeck/tree/main/grok-bot" target="_blank" rel="noopener" id="gblink">Add to Grok Bot</a><a class="btn" href="#ask">Ask it now</a></div>
       <form class="askbar" id="heroask" autocomplete="off">
         <input name="q" aria-label="Ask about a token" placeholder="Why did $BONK move?" maxlength="200">
-        <button class="btn" type="submit">Recheck</button>
+        <button class="btn solid" type="submit">Recheck</button>
       </form>
-      <p class="alt">Prefer your own assistant? <a href="#grok-bot">Run Regeck in Grok Bot</a>, no code.</p>
+    </div>
+  </section>
+
+  <section class="block" id="skills">
+    <div class="wrap">
+      <div class="head"><h2>What Regeck does <em>inside Grok Bot</em></h2><p>Skills your bot gets the moment you add it, plus a routine that keeps watching while you are away. The same skills power this site.</p></div>
+      <div class="skills" id="skilllist"><div class="skel"></div><div class="skel"></div></div>
+    </div>
+  </section>
+
+  <section class="block" id="grok-bot">
+    <div class="wrap">
+      <div class="head"><h2>Why we built on <em>Grok Bot</em></h2><p>Regeck is a skill set and a routine, not an app you have to host. Grok Bot supplies the agent, the schedule and the audience.</p></div>
+      <div class="gb">
+        <div class="why">
+          <p><strong>No-code install.</strong> Add the Regeck template to your Grok Bot. No API key, no server, nothing to deploy.</p>
+          <p><strong>Runs 24/7 through routines.</strong> The alert routine checks the feed on a schedule and speaks up only when a token on your list moves.</p>
+          <p><strong>Lives in the X and Grok ecosystem.</strong> Grok Bot sits next to Grok and X, where people already ask why a token moved. A sourced answer is one message away.</p>
+          <div class="cta"><a class="btn solid" href="https://github.com/tomostream/regeck/tree/main/grok-bot" target="_blank" rel="noopener">Get the template</a><a class="btn" href="https://github.com/tomostream/regeck" target="_blank" rel="noopener">View on GitHub</a></div>
+        </div>
+        <ol class="steps">
+          <li><div><b>Add the Regeck template</b><span>It brings the Regeck skill and the alert routine with it.</span></div></li>
+          <li><div><b>Ask the way you talk</b><span>"Why did $BONK move?" or "any new moves?" The bot calls Regeck and quotes the numbers with their sources.</span></div></li>
+          <li><div><b>Let the routine watch</b><span>Every 30 minutes it checks the feed and only messages you when something new is worth reading.</span></div></li>
+          <li><div><b>Buy from the note if you want</b><span>The bot hands you a Blink. You review the swap and sign in your own wallet.</span></div></li>
+        </ol>
+      </div>
+      <div class="reach">
+        <div class="fig"><b>117M</b><span>monthly users of Grok AI features, as of 31 March 2026, inside about 550M monthly users across X and Grok</span><small>Source: SpaceX S-1 filing, via <a href="https://www.forbes.com/sites/siladityaray/2026/05/21/x-has-550-million-active-users-groks-spicy-mode-may-cause-reputational-harm-spacex-ipo-filing/" target="_blank" rel="noopener">Forbes</a>, <a href="https://www.socialmediatoday.com/news/spacex-filing-provides-insight-into-x-grok-and-xai/820945/" target="_blank" rel="noopener">Social Media Today</a></small></div>
+        <div class="fig"><b>800K</b><span>paid weekly Grok Bot users about two months after its 11 August 2026 launch, as reported by the press</span><small>Source: <a href="https://startupfortune.com/elon-musk-admits-grok-bot-costs-too-much-to-run-as-users-hit-weekly-caps/" target="_blank" rel="noopener">Startup Fortune</a>, <a href="https://deeptoseek.com/article/115" target="_blank" rel="noopener">DeepToSeek</a></small></div>
+        <div class="fig"><b>69</b><span>public bots from 43 creators in the Grok Bot marketplace on 10 September 2026, a market that is still wide open</span><small>Source: <a href="https://squad.so/resources/grok-bot-directory" target="_blank" rel="noopener">Squad</a>, <a href="https://www.ainspiro.com/en/news/xai-grok-bot-marketplace-2026/" target="_blank" rel="noopener">AInspiro</a></small></div>
+      </div>
+      <p class="statnote">Third-party and company-filing figures, quoted as published. xAI has not published a total count of Grok Bot users or bots.</p>
     </div>
   </section>
 
@@ -48,31 +81,6 @@
     </div>
   </section>
 
-  <section class="block" id="grok-bot">
-    <div class="wrap gb">
-      <div class="why">
-        <h2>Run it in your <em>Grok Bot</em></h2>
-        <p>Regeck ships as a Grok Bot template. <strong>Install it with no code</strong>: no API key, no server, nothing to deploy. Your bot talks to Regeck and answers in the same sourced style.</p>
-        <p><strong>It keeps working while you sleep.</strong> The template comes with a routine that checks the feed on a schedule and tells you when a token you care about moves.</p>
-        <p><strong>It lives where the conversation already is.</strong> Grok Bot sits next to Grok and X, so a sourced "why" is one message away for the people already talking about the move.</p>
-        <div class="cta"><a class="btn" id="gblink" href="https://github.com/tomostream/regeck/tree/main/grok-bot" target="_blank" rel="noopener">Get the template</a><a class="btn ghost" href="#skills">See every skill</a></div>
-      </div>
-      <ol class="steps">
-        <li><div><b>Add the Regeck template</b><span>Copy the template into your Grok Bot. It brings the Regeck skill and the routine with it.</span></div></li>
-        <li><div><b>Ask the way you talk</b><span>"Why did $BONK move?" or "any new moves?" The bot calls Regeck and quotes the numbers with their sources.</span></div></li>
-        <li><div><b>Let the routine watch</b><span>Every 30 minutes it checks the feed and only speaks up when something new is worth reading.</span></div></li>
-        <li><div><b>Buy from the note if you want</b><span>The bot hands you a Blink. You review the swap and sign in your own wallet.</span></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="block" id="skills">
-    <div class="wrap">
-      <div class="head"><h2>What it <em>can do</em></h2><p>The same skills power this site and the Grok Bot. Each one says which CoinGecko data sits behind it.</p></div>
-      <div class="skills" id="skilllist"><div class="skel"></div><div class="skel"></div></div>
-    </div>
-  </section>
-
   <section class="block" id="stats">
     <div class="wrap">
       <div class="head"><h2>Real <em>numbers</em></h2><p>Live counters from the Regeck Worker. Nothing here is seeded or estimated.</p></div>
@@ -86,9 +94,10 @@
     </div>
   </section>
 </main>
-<footer><div class="wrap"><span>&copy; <span id="year">2026</span> Regeck</span></div></footer>
+<footer class="foot"><div class="foot-in"><span>&copy; <span id="year">2026</span> Regeck</span><a href="https://tomo-ai.fun/" target="_blank" rel="noopener">tomo-ai.fun</a><a href="https://github.com/tomostream/regeck" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/tomo_stream" target="_blank" rel="noopener">Follow on X</a><a href="https://www.coingecko.com/en/api?utm_source=regeck&amp;utm_medium=referral" target="_blank" rel="noopener">Data by CoinGecko API</a></div></footer>
 <script src="/js/config.js?v=1"></script>
 <script src="/js/app.js?v=1"></script>
 <script src="/js/home.js?v=1"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6643bb6b93e043ada4f4d274d52cc538"}'></script>
 </body>
 </html>

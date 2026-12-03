@@ -85,7 +85,8 @@
   // Skills
   api("/v1/skills").then((d) => {
     const box = $("#skilllist");
-    box.replaceChildren(...d.skills.map((s) => el("div", { class: "skill" }, [el("div", { class: "q", text: '"' + s.ask + '"' }), el("div", { class: "d", text: s.does }), el("div", { class: "s", text: s.data.join(" · ") })])));
+    const routine = { ask: "Tell me when a token I follow moves", does: "A routine checks the feed every 30 minutes and messages you only when something on your list moved. It keeps running while you are away.", data: ["Trending pools", "Watchlist prices"], routine: true };
+    box.replaceChildren(...[routine, ...d.skills].map((s) => el("div", { class: "skill" + (s.routine ? " routine" : "") }, [el("div", { class: "q", text: '"' + s.ask + '"' }), el("div", { class: "d", text: s.does }), el("div", { class: "s", text: s.data.join(" · ") })])));
   }).catch(() => $("#skilllist").replaceChildren(el("div", { class: "empty", text: "Skills did not load. Refresh to try again." })));
 
   // Stats: real counters only.
