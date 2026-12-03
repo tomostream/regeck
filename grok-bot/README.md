@@ -5,7 +5,8 @@ Regeck is built on Grok Bot with CoinGecko API data. Add it to your Grok Bot and
 ## What is in here
 
 - `skills/regeck/SKILL.md`: how the bot asks Regeck and how it answers.
-- `skills/regeck-getting-started/SKILL.md`: the first chat with a new owner (watchlist, alerts).
+- `WELCOME.md`: the first message a new owner sees.
+- `skills/regeck-getting-started/SKILL.md`: the first chat with a new owner (welcome, watchlist, alerts).
 - `routines/regeck-move-alerts.md`: the 24/7 alert routine.
 
 ## Install
@@ -25,7 +26,8 @@ Once the template is published in Grok Bot, this becomes one tap: copy the templ
 | Show the full note | `GET /v1/notes/{id}` |
 | Who holds $JUP? Any red flags? | `GET /v1/notes/{id}` |
 | Did the whole sector move? | `GET /v1/notes/{id}` |
-| Buy 0.1 SOL of $BONK | Blink from `/api/actions/buy?mint=` |
+| Buy 0.1 SOL of $BONK | `GET /v1/buy/quote`, then a Blink from `/api/actions/buy?mint=` and a Jupiter link |
+| What is the price? | `GET /v1/prices?mints=` |
 | How many people use Regeck? | `GET /v1/stats` |
 
 The live list is at `GET /v1/skills`.

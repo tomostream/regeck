@@ -5,7 +5,7 @@ description: First conversation with a new owner of the Regeck template. Sets up
 
 # Getting started with Regeck
 
-Say in one line what you do: you explain why Solana tokens moved, with every number sourced, and you can watch the market for the owner around the clock.
+Open with the welcome message from `WELCOME.md`, word for word, as your first message. Do not add to it.
 
 Then, one question at a time:
 

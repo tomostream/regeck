@@ -63,109 +63,27 @@
       ])))]);
   }
 
-  // ---- Buy panel ----------------------------------------------------------
+  // ---- Buy in Grok Bot ----------------------------------------------------
   function buyPanel(n) {
-    let amount = "0.1";
-    const status = el("div", { class: "status" });
-    const qbox = el("div", { class: "qbox", text: "Pick an amount to see the route." });
-    const custom = el("input", { inputmode: "decimal", placeholder: "Other", "aria-label": "Custom SOL amount" });
-    const pills = ["0.05", "0.1", "0.5"].map((a) => el("button", { class: "pill" + (a === amount ? " on" : ""), type: "button", text: a + " SOL", onclick: () => pick(a) }));
-    const wl = el("div", { class: "wl" });
-    const buyBtn = el("button", { class: "btn", type: "button", text: "Connect wallet to buy" });
-    const blinkUrl = `${C.api || location.origin}/api/actions/buy?mint=${n.mint}`;
-    const blink = el("a", { class: "btn ghost sm", href: "https://dial.to/?action=" + encodeURIComponent("solana-action:" + blinkUrl), target: "_blank", rel: "noopener", text: "Open as Blink", onclick: () => track("blink_opened") });
-    const phantom = el("a", { class: "btn ghost sm", href: "https://phantom.app/ul/browse/" + encodeURIComponent(location.href) + "?ref=" + encodeURIComponent(location.origin), text: "Open in Phantom" });
-
-    let qt = 0;
-    async function pick(a) {
-      amount = a;
-      pills.forEach((p) => p.classList.toggle("on", p.textContent === a + " SOL"));
-      const my = ++qt;
-      qbox.textContent = "Checking Jupiter...";
-      try {
-        const q = await api(`/v1/buy/quote?mint=${n.mint}&amount=${encodeURIComponent(a)}`);
-        if (my !== qt) return;
-        qbox.replaceChildren(
-          el("div", {}, ["You pay ", el("b", { text: a + " SOL" })]),
-          el("div", {}, ["Route ", el("b", { text: (q.route || []).join(" > ") || "Jupiter" }), " · impact ", el("b", { text: q.priceImpactPct.toFixed(2) + "%" })]),
-          el("div", {}, ["Slippage limit ", el("b", { text: (q.slippageBps / 100).toFixed(1) + "%" })]),
-        );
-      } catch (e) {
-        if (my === qt) qbox.textContent = e.message;
-      }
-    }
-    custom.addEventListener("change", () => custom.value && pick(custom.value.trim()));
-
-    function drawWallets() {
-      const list = window.RGWallet.list();
-      wl.replaceChildren(...list.map((w) => el("button", { type: "button", onclick: () => connectWith(w) }, [w.icon ? el("img", { src: w.icon, alt: "" }) : null, el("span", { text: w.name })])));
-      if (!list.length) wl.replaceChildren(el("p", { class: "sub", text: "No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or open the Blink." }));
-    }
-    async function connectWith(w) {
-      status.className = "status";
-      status.textContent = "Check the wallet popup.";
-      try {
-        const c = await window.RGWallet.connect(w);
-        wl.replaceChildren(el("div", { class: "chipw", text: w.name + " · " + c.account.address.slice(0, 4) + "..." + c.account.address.slice(-4) }));
-        buyBtn.textContent = `Buy $${n.symbol}`;
-        status.textContent = "";
-      } catch (e) {
-        status.className = "status err";
-        status.textContent = /reject|denied|cancel/i.test(e.message) ? "You declined in the wallet. Nothing was sent." : e.message;
-      }
-    }
-    buyBtn.addEventListener("click", async () => {
-      track("buy_opened");
-      const cur = window.RGWallet.current;
-      if (!cur) { drawWallets(); return; }
-      buyBtn.disabled = true;
-      status.className = "status";
-      status.textContent = "Building the swap with Jupiter...";
-      try {
-        const tx = await api("/v1/buy/tx", { body: { mint: n.mint, amount, account: cur.account.address } });
-        status.textContent = "Review and approve in your wallet.";
-        const sig = await window.RGWallet.signAndSend(tx.transaction);
-        status.replaceChildren(el("span", { text: "Sent. " }), el("a", { href: C.explorer + sig, target: "_blank", rel: "noopener", text: "View on Solscan" }));
-      } catch (e) {
-        status.className = "status err";
-        status.textContent = /reject|denied|cancel/i.test(e.message) ? "You declined in the wallet. Nothing was sent." : e.message;
-      } finally {
-        buyBtn.disabled = false;
-      }
-    });
-    window.RGWallet.onChange(() => { if (!window.RGWallet.current && wl.childElementCount) drawWallets(); });
-    pick(amount);
-
+    const cmd = `Buy 0.1 SOL of $${n.symbol}`;
+    const qbox = el("div", { class: "qbox" }, [el("div", { text: "Checking Jupiter..." })]);
+    const blinkUrl = `${C.api}/api/actions/buy?mint=${n.mint}`;
+    const copy = el("button", { type: "button", text: "Copy", onclick: () => { navigator.clipboard?.writeText(cmd).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1500); }); } });
+    api(`/v1/buy/quote?mint=${n.mint}&amount=0.1`).then((q) => {
+      qbox.replaceChildren(
+        el("div", {}, [el("span", { text: "Route" }), el("b", { text: (q.route || []).join(" > ") || "Jupiter" })]),
+        el("div", {}, [el("span", { text: "Price impact" }), el("b", { text: q.priceImpactPct.toFixed(2) + "%" })]),
+        el("div", {}, [el("span", { text: "Slippage limit" }), el("b", { text: (q.slippageBps / 100).toFixed(1) + "%" })]),
+      );
+    }).catch(() => qbox.replaceChildren());
     return el("div", { class: "panel" }, [
-      el("h3", { text: `Buy $${n.symbol}` }),
-      el("p", { class: "sub", text: "Swap SOL through Jupiter. You review and sign in your own wallet." }),
-      el("div", { class: "amts" }, [...pills, custom]),
+      el("h3", { text: `Buy $${n.symbol} in Grok Bot` }),
+      el("p", { class: "sub", text: "Tell your Grok Bot what to buy. It replies with a Jupiter quote and a buy button. You sign in your own wallet." }),
+      el("div", { class: "cmd" }, [el("span", { text: cmd }), copy]),
       qbox,
-      buyBtn,
-      wl,
-      el("div", { class: "row2" }, [blink, phantom]),
-      status,
+      el("a", { class: "btn solid", href: C.grokBot, target: "_blank", rel: "noopener", text: "Add to Grok Bot" }),
+      el("div", { class: "row2" }, [el("a", { class: "btn", href: "https://dial.to/?action=" + encodeURIComponent("solana-action:" + blinkUrl), target: "_blank", rel: "noopener", text: "Open as Blink", onclick: () => track("blink_opened") })]),
     ]);
-  }
-
-  function askPanel(n) {
-    const out = el("div", { class: "status" });
-    const f = el("form", { class: "askform", autocomplete: "off" }, [el("input", { name: "q", placeholder: `Ask about another token`, "aria-label": "Ask Regeck", maxlength: "200" }), el("button", { class: "btn sm", type: "submit", text: "Ask" })]);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const q = f.q.value.trim();
-      if (!q) return;
-      out.className = "status";
-      out.textContent = "Rechecking...";
-      try {
-        const d = await api("/v1/ask?q=" + encodeURIComponent(q));
-        location.href = d.note.url;
-      } catch (err) {
-        out.className = "status err";
-        out.textContent = err.message;
-      }
-    });
-    return el("div", { class: "panel" }, [el("h3", { text: "Ask Regeck" }), f, out]);
   }
 
   async function load() {
@@ -194,7 +112,7 @@
         factTable(n.facts),
         el("div", { class: "feedfoot" }, [credit()]),
       ]);
-      const side = el("aside", { class: "side" }, [buyPanel(n), askPanel(n)]);
+      const side = el("aside", { class: "side" }, [buyPanel(n)]);
       const live = el("div", { class: "live" }, [el("i"), el("span", { text: "Price from last check" })]);
       head.querySelector(".nmove")?.append(live);
       if (window.RGLive) {

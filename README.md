@@ -2,9 +2,11 @@
 
 # Regeck
 
-**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it to your Grok Bot with no code and it answers "why did $BONK move?" with a short note where every number links to its source. A routine watches the market 24/7 and messages you when something on your list moves hard.
+**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it with no code and ask "why did $BONK move?" in the chat. You get a short note where every number links to its source, and you can buy right there: a live Jupiter quote and a buy button, signed in your own wallet. A routine watches the market 24/7 and pings you when something on your list moves.
 
-The same engine powers a web app where you can read the notes, ask questions and buy through Jupiter with your own wallet.
+Most agents ship on their own app and start with zero users. Regeck starts inside Grok Bot, where the users already are. Most Grok Bot bots today do calendar, email and chores. Regeck brings web3 market analysis, live CoinGecko data and in-chat buying.
+
+The site is a showcase: the animated chat, the skills and the read-only feed of notes. Everything you do with Regeck happens in Grok Bot.
 
 - Site: https://regeck.tomo-ai.fun
 - API: https://regeck.gooddevweb3.workers.dev
@@ -28,14 +30,15 @@ Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 | Show the full note | Every figure with its source and the price chart |
 | Who holds $JUP? Any red flags? | Top holders, mint and freeze authority, thin liquidity |
 | Did the whole sector move? | Compares the token with its CoinGecko and onchain categories |
-| Buy 0.1 SOL of $BONK | Hands back a Blink; you review and sign in your own wallet |
+| Buy 0.1 SOL of $BONK | Live Jupiter quote and a buy button in the chat; you sign in your own wallet, Regeck never holds keys |
 | Tell me when a token I follow moves | A routine checks the feed every 30 minutes and only speaks up when needed |
 
 ## Why we built on Grok Bot
 
-- **No-code install.** The template in [`grok-bot/`](grok-bot) adds the Regeck skill and an alert routine. Nothing to host, no key to manage.
-- **Runs 24/7 through routines.** The routine checks the feed on a schedule and messages you only when something new on your watchlist moved.
-- **Reach in the X and Grok ecosystem.** Public figures, quoted as published:
+- **Users are already here.** Builders ship an agent on their own app, then hunt for users from zero. Grok Bot already has a large user base.
+- **Web3 is open ground.** Most Grok Bot bots handle calendar, email and chores. Regeck brings market analysis, live CoinGecko data and buying in the chat.
+- **No-code, always on.** The template in [`grok-bot/`](grok-bot) adds the Regeck skills and an alert routine. Nothing to host, no key to manage. The routine runs 24/7.
+- **Reach.** Public figures, quoted as published:
   - About 117 million monthly users of Grok AI features on 31 March 2026, inside about 550 million monthly users across X and Grok. Source: SpaceX S-1 via [Forbes](https://www.forbes.com/sites/siladityaray/2026/05/21/x-has-550-million-active-users-groks-spicy-mode-may-cause-reputational-harm-spacex-ipo-filing/) and [Social Media Today](https://www.socialmediatoday.com/news/spacex-filing-provides-insight-into-x-grok-and-xai/820945/).
   - About 800,000 paid weekly Grok Bot users roughly two months after its 11 August 2026 launch, as reported by the press: [Startup Fortune](https://startupfortune.com/elon-musk-admits-grok-bot-costs-too-much-to-run-as-users-hit-weekly-caps/), [DeepToSeek](https://deeptoseek.com/article/115).
   - 69 public bots from 43 creators in the Grok Bot marketplace on 10 September 2026: [Squad](https://squad.so/resources/grok-bot-directory), [AInspiro](https://www.ainspiro.com/en/news/xai-grok-bot-marketplace-2026/).
@@ -78,7 +81,7 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 
 - **Market data** is Solana onchain data: pools, trades and holders of SPL tokens.
 - **Buy** uses Jupiter Swap: `/swap/v1/quote` for the route and price impact, `/swap/v1/swap` for the transaction. Slippage is capped at 1.5% and a single buy at 50 SOL.
-- **Wallets** connect through the Wallet Standard (Phantom, Solflare, Backpack and others), using `solana:signAndSendTransaction`. The site ships no wallet SDK and never sees a key.
+- **Wallets** sign every buy. The chat hands over a Blink and a Jupiter link; you review and sign in your own wallet. Regeck never sees a key.
 - **Blinks**: `/actions.json` and `/api/actions/buy?mint=` follow the Solana Actions spec, so every note can be shared and bought as a Blink.
 
 ## API
