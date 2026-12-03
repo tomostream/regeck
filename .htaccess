@@ -1,3 +1,4 @@
+RedirectMatch 404 /\.git
 Options -Indexes
 RewriteEngine On
 RewriteRule ^n/[A-Za-z0-9]+/?$ /note.html [L]
