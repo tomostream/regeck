@@ -195,6 +195,25 @@
         el("div", { class: "feedfoot" }, [credit()]),
       ]);
       const side = el("aside", { class: "side" }, [buyPanel(n), askPanel(n)]);
+      const live = el("div", { class: "live" }, [el("i"), el("span", { text: "Price from last check" })]);
+      head.querySelector(".nmove")?.append(live);
+      if (window.RGLive) {
+        window.RGLive.watch([n.mint]);
+        window.RGLive.on((tick, st) => {
+          if (tick.mint !== n.mint) return;
+          const b = head.querySelector(".nmove span");
+          if (b) {
+            const bits = b.textContent.split(" · ");
+            bits[bits.length - 1] = window.RG.usd(tick.priceUsd);
+            b.textContent = bits.join(" · ");
+            b.classList.add("px", "flash");
+            setTimeout(() => b.classList.remove("flash"), 400);
+          }
+          const lab = st.source === "ws" ? "Live via CoinGecko WebSocket" : "Live via CoinGecko API";
+          live.className = "live on" + (st.source === "rest" ? " rest" : "");
+          live.querySelector("span").textContent = lab;
+        });
+      }
       root.replaceChildren($(".crumbs"), head, el("div", { class: "ngrid" }, [main, side]));
     } catch (e) {
       root.replaceChildren($(".crumbs"), el("h1", { text: "Note not found" }), el("p", { class: "summary", text: e.message }), el("a", { class: "btn", href: "/#feed", text: "Back to the feed" }));

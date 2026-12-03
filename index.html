@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0c"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://regeck.gooddevweb3.workers.dev https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/img/regeck-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/regeck-icon-180.png"><link rel="manifest" href="/site.webmanifest"><link rel="preload" href="/fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=5">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0c"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://regeck.gooddevweb3.workers.dev wss://regeck.gooddevweb3.workers.dev https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'self'"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/img/regeck-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/regeck-icon-180.png"><link rel="manifest" href="/site.webmanifest"><link rel="preload" href="/fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/site.css?v=6">
 <title>Regeck: built on Grok Bot with CoinGecko API data</title>
 <meta name="description" content="Regeck watches tokens around the clock and explains sharp moves in a short note where every number links to its source. Ask it anything, or run it in your Grok Bot.">
 <meta property="og:title" content="Regeck, built on Grok Bot with CoinGecko API data">
@@ -64,6 +64,7 @@
       <div class="head"><h2>Latest <em>notes</em></h2><p>Written by Regeck on its own every time a token it watches moves hard, plus the ones people asked about.</p></div>
       <div class="feed" id="feedlist"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       <div class="feedfoot"><span class="credit" id="feedcredit"></span><button class="btn ghost sm" id="more" hidden>Show more</button></div>
+      <p class="statnote">The new-pool scan uses CoinGecko Megafilter with liquidity and age filters. The no_honeypot check is not supported on Solana, so Regeck does not claim a honeypot screen.</p>
     </div>
   </section>
 
@@ -97,6 +98,7 @@
 <footer class="foot"><div class="foot-in"><span>&copy; <span id="year">2026</span> Regeck</span><a href="https://tomo-ai.fun/" target="_blank" rel="noopener">tomo-ai.fun</a><a href="https://github.com/tomostream/regeck" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/tomo_stream" target="_blank" rel="noopener">Follow on X</a><a href="https://www.coingecko.com/en/api?utm_source=regeck&amp;utm_medium=referral" target="_blank" rel="noopener">Data by CoinGecko API</a></div></footer>
 <script src="/js/config.js?v=1"></script>
 <script src="/js/app.js?v=1"></script>
+<script src="/js/live.js?v=1"></script>
 <script src="/js/home.js?v=1"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"6643bb6b93e043ada4f4d274d52cc538"}'></script>
 </body>
