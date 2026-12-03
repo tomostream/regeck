@@ -254,3 +254,6 @@ section.block{padding:var(--sec) 0;border-bottom:1px solid var(--line)}
 .cm .acts .act{margin-top:0}
 .cm .act.solid{background:var(--acc);color:var(--ink)}
 .chat-body.static{height:auto;max-height:none}
+#grok-bot .built{margin-top:clamp(48px,6vw,80px)}
+.built .logo img[src$="grok-bot.svg"]{height:32px}
+@media (max-width:560px){.hero .cta{width:100%;flex-direction:column;align-items:center}.hero .cta .btn{width:100%;max-width:320px}.why .cta .btn{flex:1 1 100%}}
