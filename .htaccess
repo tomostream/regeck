@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^n/[A-Za-z0-9]+/?$ /note.html [L]
+ErrorDocument 404 /404.html
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+</IfModule>
