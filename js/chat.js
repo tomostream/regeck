@@ -47,7 +47,7 @@
       { side: "welcome", node: () => bot([
         el("p", { text: "Hi, I'm Regeck, by Tomo." }),
         el("p", { text: "I explain why Solana tokens move. Every number links to its source." }),
-        el("div", { class: "buyline" }, [el("b", { text: "Buy" }), el("span", { text: 'Say "Buy 0.1 SOL of $BONK". I send a live Jupiter quote plus a Blink and a Jupiter link. You sign in your own wallet.' })]),
+        el("div", { class: "buyline" }, [el("b", { text: "Buy" }), el("span", { text: 'Right here in chat: say "Buy 0.1 SOL of $BONK", confirm, done. I trade from your own Regeck wallet.' })]),
         el("p", { class: "tools", text: "Also ask: why it moved, search, latest moves, chart, price, categories, insights, news, holders and flags, trending." }),
         el("a", { class: "act", href: "https://regeck.tomo-ai.fun/", text: "regeck.tomo-ai.fun" }),
       ]) },
@@ -65,9 +65,16 @@
       ]) },
       { side: "me", node: () => el("div", { class: "cm me", text: "Buy 0.1 SOL of " + sym }) },
       { side: "bot", node: () => bot([
-        el("p", { text: "Jupiter quote for 0.1 SOL. Tap to buy and sign in your own wallet. I never hold your keys." }),
+        el("p", { text: "Jupiter quote for 0.1 SOL of " + sym + "." }),
         q ? kv([["Route", (q.route || []).join(" > ") || "Jupiter"], ["Price impact", q.impact.toFixed(2) + "%"], ["Slippage limit", (q.slip / 100).toFixed(1) + "%"]]) : null,
-        el("div", { class: "acts" }, [el("span", { class: "act solid", text: "Buy 0.1 SOL of " + sym }), el("span", { class: "act", text: "Jupiter" })]),
+        el("p", { text: "Confirm buy?" }),
+        el("div", { class: "acts" }, [el("span", { class: "act solid", text: "Yes, buy" }), el("span", { class: "act", text: "Cancel" })]),
+      ]) },
+      { side: "me", node: () => el("div", { class: "cm me", text: "Yes" }) },
+      { side: "bot", node: () => bot([
+        el("p", { text: "Done. Signed from your Regeck wallet and confirmed on Solana." }),
+        kv([["Status", "Confirmed", "up"], ["Spent", "0.1 SOL"]]),
+        el("span", { class: "act", text: "View tx on Solscan" }),
       ]) },
       { side: "ping", node: () => el("div", { class: "cm bot ping" }, [
         el("div", { class: "who" }, [el("img", { src: "/img/brands/grok-bot.svg", alt: "" }), "Routine, every 30 min"]),

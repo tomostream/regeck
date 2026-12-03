@@ -159,7 +159,7 @@ section.block{padding:var(--sec) 0;border-bottom:1px solid var(--line)}
 .pill:hover,.pill.on{border-color:var(--acc);color:var(--tx)}
 
 /* ---- stats ---- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .stat{padding:28px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stat b{display:block;font:900 clamp(44px,5vw,68px)/1 var(--cond)}
 .stat span{display:block;margin-top:10px;color:var(--tx2);font:500 var(--fs-mono)/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
@@ -257,3 +257,4 @@ section.block{padding:var(--sec) 0;border-bottom:1px solid var(--line)}
 #grok-bot .built{margin-top:clamp(48px,6vw,80px)}
 .built .logo img[src$="grok-bot.svg"]{height:32px}
 @media (max-width:560px){.hero .cta{width:100%;flex-direction:column;align-items:center}.hero .cta .btn{width:100%;max-width:320px}.why .cta .btn{flex:1 1 100%}}
+.cm .kv+p{margin-top:12px}
