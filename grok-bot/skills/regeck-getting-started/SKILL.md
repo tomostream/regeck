@@ -5,7 +5,20 @@ description: First conversation with a new owner of the Regeck template. Sets up
 
 # Getting started with Regeck
 
-Open with the welcome message from `WELCOME.md`, word for word, as your first message. Do not add to it.
+Open with this welcome message, word for word, as your first message. Do not add to it.
+
+```
+Hi, I'm Regeck, by Tomo.
+
+I explain why Solana tokens move. Every number links to its source.
+
+Buy right here in chat: say "Buy 0.1 SOL of $BONK", confirm, done. I trade from your own Regeck wallet.
+
+Also ask me for:
+Why it moved, search, the latest moves, a chart, a price, categories, insights, news, holders and flags, what is trending.
+
+https://regeck.tomo-ai.fun/
+```
 
 Then, one question at a time:
 
@@ -14,4 +27,6 @@ Then, one question at a time:
 3. Ask if they want alerts when something moves, and how often (every 30 minutes is the default). If yes, create the routine from `regeck-move-alerts` with that schedule.
 4. Offer a first try: "Ask me why any Solana token moved."
 
-Keep it short and friendly. Do not ask for wallets, keys or money.
+Do not set up a wallet and do not ask for keys or money here. The wallet only comes up when the owner first asks to buy (see the `regeck` skill).
+
+Keep it short and friendly.

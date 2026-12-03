@@ -67,7 +67,6 @@
   function buyPanel(n) {
     const cmd = `Buy 0.1 SOL of $${n.symbol}`;
     const qbox = el("div", { class: "qbox" }, [el("div", { text: "Checking Jupiter..." })]);
-    const blinkUrl = `${C.api}/api/actions/buy?mint=${n.mint}`;
     const copy = el("button", { type: "button", text: "Copy", onclick: () => { navigator.clipboard?.writeText(cmd).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1500); }); } });
     api(`/v1/buy/quote?mint=${n.mint}&amount=0.1`).then((q) => {
       qbox.replaceChildren(
@@ -78,11 +77,10 @@
     }).catch(() => qbox.replaceChildren());
     return el("div", { class: "panel" }, [
       el("h3", { text: `Buy $${n.symbol} in Grok Bot` }),
-      el("p", { class: "sub", text: "Tell your Grok Bot what to buy. It replies with a Jupiter quote and a buy button. You sign in your own wallet." }),
+      el("p", { class: "sub", text: "Tell your Grok Bot what to buy. It quotes, asks you to confirm, then trades from your Regeck wallet and returns the Solscan link." }),
       el("div", { class: "cmd" }, [el("span", { text: cmd }), copy]),
       qbox,
       el("a", { class: "btn solid", href: C.grokBot, target: "_blank", rel: "noopener", text: "Add to Grok Bot" }),
-      el("div", { class: "row2" }, [el("a", { class: "btn", href: "https://dial.to/?action=" + encodeURIComponent("solana-action:" + blinkUrl), target: "_blank", rel: "noopener", text: "Open as Blink", onclick: () => track("blink_opened") })]),
     ]);
   }
 
@@ -134,7 +132,7 @@
       }
       root.replaceChildren($(".crumbs"), head, el("div", { class: "ngrid" }, [main, side]));
     } catch (e) {
-      root.replaceChildren($(".crumbs"), el("h1", { text: "Note not found" }), el("p", { class: "summary", text: e.message }), el("a", { class: "btn", href: "/#feed", text: "Back to the feed" }));
+      root.replaceChildren($(".crumbs"), el("h1", { text: "Note not found" }), el("p", { class: "summary", text: e.message }), el("a", { class: "btn", href: "/", text: "Back to Regeck" }));
     }
   }
   load();

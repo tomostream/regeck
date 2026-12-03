@@ -2,11 +2,11 @@
 
 # Regeck
 
-**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it with no code and ask "why did $BONK move?" in the chat. You get a short note where every number links to its source, and you can buy right there: a live Jupiter quote and a buy button, signed in your own wallet. A routine watches the market 24/7 and pings you when something on your list moves.
+**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it with no code and ask "why did $BONK move?" in the chat. You get a short note where every number links to its source, and you can buy right there: say "Buy 0.1 SOL of $BONK", see the Jupiter quote, confirm, and get the Solscan link. The bot trades from a dedicated Regeck wallet on your own box. A routine watches the market 24/7 and pings you when something on your list moves.
 
 Most agents ship on their own app and start with zero users. Regeck starts inside Grok Bot, where the users already are. Most Grok Bot bots today do calendar, email and chores. Regeck brings web3 market analysis, live CoinGecko data and in-chat buying.
 
-The site is a showcase: the animated chat, the skills and the read-only feed of notes. Everything you do with Regeck happens in Grok Bot.
+The site is a showcase: the animated chat, the skills and the reasons to build on Grok Bot. Every note the bot writes has its own page, and the bot links to it in its answers. Everything you do with Regeck happens in Grok Bot.
 
 - Site: https://regeck.tomo-ai.fun
 - API: https://regeck.gooddevweb3.workers.dev
@@ -17,7 +17,7 @@ Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 
 ![Home](docs/screens/home-desktop.png)
 
-| The chat, welcome to buy quote | A note | On a phone |
+| The chat: welcome, why it moved, buy | A note | On a phone |
 |---|---|---|
 | ![Chat](docs/screens/chat-flow.png) | ![Note](docs/screens/note-desktop.png) | ![Mobile](docs/screens/home-mobile.png) |
 
@@ -30,7 +30,7 @@ Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 | Show the full note | Every figure with its source and the price chart |
 | Who holds $JUP? Any red flags? | Top holders, mint and freeze authority, thin liquidity |
 | Did the whole sector move? | Compares the token with its CoinGecko and onchain categories |
-| Buy 0.1 SOL of $BONK | Live Jupiter quote and a buy button in the chat; you sign in your own wallet, Regeck never holds keys |
+| Buy 0.1 SOL of $BONK | Jupiter quote, "Confirm buy?", then a swap signed by your Regeck wallet and a Solscan link. The key stays on your box |
 | Tell me when a token I follow moves | A routine checks the feed every 30 minutes and only speaks up when needed |
 
 ## Why we built on Grok Bot
@@ -52,7 +52,7 @@ The web app and the bot use the same API, so a note read in chat is the same not
 2. **Gather evidence.** For each mover Regeck pulls about ten CoinGecko sources into an evidence pack: pools, 5 minute candles, recent trades, token info, top holders, sector data, peers, gainers, Coin Insights and news. Each figure becomes a numbered fact with its source and endpoint.
 3. **Reason.** Plain rules turn facts into causes and risks. A sector move, a volume surge, a whale trade, a new pool, a gainers rank and linked news count as drivers. Thin liquidity, concentrated holders, live mint or freeze authority and a low GT score count as risks. Every cause points at the facts it rests on.
 4. **Write.** Workers AI turns the causes into two or three sentences. The draft is thrown away if it contains any number that is not in the facts, or if it calls a quiet hour a move. When that happens Regeck uses a plain template instead, so a note never says more than the data.
-5. **Act.** Each note has a Buy panel. Jupiter quotes the swap, the Worker builds the transaction, and your wallet signs it. The same buy is available as a Solana Action, so it opens as a Blink anywhere Blinks work.
+5. **Act.** Buying happens in the Grok Bot chat. The bot quotes the swap through Jupiter, asks for a yes, signs on your own box with the Regeck wallet and returns the confirmed signature. Each note page shows the command to say. The Worker also exposes a Solana Action for sharing a buy as a Blink.
 
 ## How CoinGecko API is used
 
@@ -75,13 +75,13 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 | `/coins/{id}` | Links the onchain token to its CoinGecko coin |
 | `/insights` | CoinGecko Coin Insights for the coin |
 | `/news` | Recent stories CoinGecko links to the coin |
-| WebSocket `OnchainSimpleTokenPrice` (G1) | Live USD prices on the feed and note pages, relayed through the Worker so the API key never reaches the browser. Falls back to the tokens/multi REST call if the socket drops |
+| WebSocket `OnchainSimpleTokenPrice` (G1) | Live USD prices on note pages, relayed through the Worker so the API key never reaches the browser. Falls back to the tokens/multi REST call if the socket drops |
 
 ## How Solana is used
 
 - **Market data** is Solana onchain data: pools, trades and holders of SPL tokens.
-- **Buy** uses Jupiter Swap: `/swap/v1/quote` for the route and price impact, `/swap/v1/swap` for the transaction. Slippage is capped at 1.5% and a single buy at 50 SOL.
-- **Wallets** sign every buy. The chat hands over a Blink and a Jupiter link; you review and sign in your own wallet. Regeck never sees a key.
+- **Buy** uses Jupiter Swap, called from the owner's box: `/swap/v1/quote` for the route and price impact, `/swap/v1/swap` for the transaction. The wallet script uses Jupiter's lite API with a 1.5% default slippage and a 3% cap.
+- **The Regeck wallet** is a dedicated wallet the owner creates and funds with a small amount. Its secret key is stored only in the `REGECK_WALLET_KEY` secret of the owner's Grok Bot and is asked for only at the first buy. The wallet script ([in the skill](grok-bot/skills/regeck/SKILL.md)) signs locally and sends through a public Solana RPC. It enforces a per-trade cap (default 0.5 SOL), a slippage cap and a price impact cap, and the bot never claims a trade without a confirmed signature. Regeck servers never see the key.
 - **Blinks**: `/actions.json` and `/api/actions/buy?mint=` follow the Solana Actions spec, so every note can be shared and bought as a Blink.
 
 ## API
@@ -89,7 +89,7 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 | Route | Purpose |
 |---|---|
 | `GET /v1/ask?q=` | Answer a question about one token, creating a fresh note if needed |
-| `GET /v1/feed?since=&limit=&origin=` | Latest notes |
+| `GET /v1/feed?since=&limit=&origin=` | Latest notes (used by the bot and its routine) |
 | `GET /v1/notes/{id}` | One note with facts, causes, risks and candles |
 | `GET /v1/token/{mint}/latest` | Latest note for a mint |
 | `GET /v1/skills` | What the bot can do |
@@ -104,7 +104,7 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 
 ## Analytics
 
-Only real counters: Grok Bot installs (one per random install id), questions answered, notes written, page views, buy panels opened, Blinks opened and routine runs. They are stored in D1 and shown on the site through `/v1/stats`. There are no cookies and nothing personal is stored.
+Only real counters: Grok Bot installs (one per random install id), questions answered, notes written, page views and routine runs. They are stored in D1 and shown on the site through `/v1/stats`. There are no cookies and nothing personal is stored.
 
 ## Run it yourself
 

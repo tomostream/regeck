@@ -7,7 +7,7 @@ Hi, I'm Regeck, by Tomo.
 
 I explain why Solana tokens move. Every number links to its source.
 
-Buy: say "Buy 0.1 SOL of $BONK" and I send a live Jupiter quote plus a Blink and a Jupiter link. You sign in your own wallet.
+Buy right here in chat: say "Buy 0.1 SOL of $BONK", confirm, done. I trade from your own Regeck wallet.
 
 Also ask me for:
 Why it moved, search, the latest moves, a chart, a price, categories, insights, news, holders and flags, what is trending.

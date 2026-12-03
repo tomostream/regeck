@@ -6,6 +6,6 @@ export const SKILLS = [
   { id: "search_token", ask: "Find WIF", does: "Resolves a ticker, name, or mint to the Solana token with real volume.", data: ["Onchain pool search"], endpoint: "GET /v1/ask?q=" },
   { id: "holders_and_flags", ask: "Who holds $JUP? Any red flags?", does: "Top 10 holder share, holder count, mint and freeze authority, GT score, thin liquidity.", data: ["Top holders", "Token info", "Pools"], endpoint: "GET /v1/notes/{id}" },
   { id: "sector_check", ask: "Did the whole sector move?", does: "Compares the token with its CoinGecko category and its onchain category peers.", data: ["Categories", "Onchain categories"], endpoint: "GET /v1/notes/{id}" },
-  { id: "buy_quote", ask: "Buy 0.1 SOL of $BONK", does: "Replies with a live Jupiter quote and a buy button in the chat. You sign in your own wallet; Regeck never holds keys.", data: ["Jupiter route", "Onchain price"], endpoint: "GET /api/actions/buy?mint=" },
+  { id: "buy_quote", ask: "Buy 0.1 SOL of $BONK", does: "Quotes a Jupiter swap, asks you to confirm, then signs from your Regeck wallet and returns the Solscan link. Keys stay on your own box.", data: ["Jupiter route", "Onchain price"], endpoint: "GET /api/actions/buy?mint=" },
   { id: "stats", ask: "How many people use Regeck?", does: "Real counters only: installs, questions, notes, page views.", data: ["Regeck metrics"], endpoint: "GET /v1/stats" },
 ] as const;

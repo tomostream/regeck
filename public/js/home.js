@@ -1,5 +1,5 @@
 (function () {
-  const { $, el, api, credit, noteRow } = window.RG;
+  const { $, el, api } = window.RG;
 
   // Gentle parallax on the hero photo.
   const img = $("#heroimg");
@@ -9,32 +9,6 @@
       img.style.transform = `scale(1.04) translateY(${y * 0.12}px)`;
     }, { passive: true });
   }
-
-  // Feed (read only)
-  let shown = 0;
-  let all = [];
-  async function loadFeed() {
-    const list = $("#feedlist");
-    try {
-      const d = await api("/v1/feed?limit=30");
-      all = d.notes || [];
-      list.replaceChildren();
-      if (!all.length) list.append(el("div", { class: "empty", text: "No notes yet. Regeck checks the market every five minutes, so the first one is on its way." }));
-      else { shown = 0; more(); }
-      $("#feedcredit").replaceWith(credit());
-      if (window.RGLive) window.RGLive.watch(all.map((n) => n.mint));
-    } catch (e) {
-      list.replaceChildren(el("div", { class: "empty" }, [el("span", { text: "The feed did not load. " }), el("button", { class: "pill", text: "Retry", onclick: loadFeed })]));
-    }
-  }
-  function more() {
-    const list = $("#feedlist");
-    const next = all.slice(shown, shown + 8);
-    next.forEach((n) => list.append(noteRow(n)));
-    shown += next.length;
-    $("#more").hidden = shown >= all.length;
-  }
-  $("#more").addEventListener("click", more);
 
   // Skills
   api("/v1/skills").then((d) => {
@@ -50,8 +24,4 @@
     document.querySelectorAll("#statgrid [data-k]").forEach((b) => (b.textContent = Number(s[b.dataset.k] || 0).toLocaleString("en-US")));
   }).catch(() => document.querySelectorAll("#statgrid [data-k]").forEach((b) => (b.textContent = "0")));
 
-  if (window.RGLive) window.RGLive.on((tick) => {
-    document.querySelectorAll('[data-px="' + tick.mint + '"]').forEach((n) => { n.textContent = window.RG.usd(tick.priceUsd); });
-  });
-  loadFeed();
 })();
