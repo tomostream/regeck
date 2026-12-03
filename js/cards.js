@@ -87,7 +87,7 @@
     })();
 
     // Alerts
-    const alerts = (data.notes || []).slice(0, 3).map((x) => el("div", { class: "ping" }, [el("b", {}, [el("span", { text: "$" + x.symbol }), el("span", { class: dir(x.ch1h), text: pct(x.ch1h) })]), el("p", { text: first(x.summary) })]));
+    const alerts = (data.notes || []).slice(1, 4).map((x) => el("div", { class: "ping" }, [el("b", {}, [el("span", { text: "$" + x.symbol }), el("span", { class: dir(x.ch1h), text: pct(x.ch1h) })]), el("p", { text: first(x.summary) })]));
     const box = el("div", { class: "pings" }, alerts);
     $("#calert").replaceChildren(box);
     if (reduce) alerts.forEach((a) => a.classList.add("in"));
@@ -102,7 +102,7 @@
     // Data behind it: holders, authority, news, pools
     const want = ["top 10 holders", "holders", "mint authority", "freeze authority", "gt score", "news", "top pool liq", "largest trade"];
     const pool = [];
-    for (const x of data.notes || [n]) for (const l of want) { const f = fact(x, l); if (f && !pool.some((p) => p.label === f.label)) pool.push({ ...f, sym: x.symbol }); }
+    for (const x of [n]) for (const l of want) { const f = fact(x, l); if (f && !pool.some((p) => p.label === f.label)) pool.push({ ...f, sym: x.symbol }); }
     const rows = pool.slice(0, 5);
     $("#chold").replaceChildren(el("div", { class: "bub" }, [kv(rows.map((f) => [f.label, f.value.length > 28 ? f.value.slice(0, 26) + "..." : f.value]))]), el("div", { class: "pills" }, [el("span", { class: "pillb", text: "Every figure links to its source" })]));
   });
