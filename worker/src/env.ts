@@ -8,6 +8,7 @@ export interface Env {
   DAILY_CALL_BUDGET?: string;
   SITE_URL?: string;
   SOLANA_RPC_URL?: string;
+  PRICES: DurableObjectNamespace;
 }
 
 export class HttpError extends Error {

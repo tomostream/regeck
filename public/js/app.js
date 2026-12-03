@@ -83,7 +83,7 @@
 
   function noteRow(n) {
     const d = dir(n.ch1h);
-    const tok = el("div", { class: "tok" }, [n.image ? el("img", { src: n.image, alt: "", loading: "lazy", width: "28", height: "28" }) : null, el("span", { text: "$" + n.symbol })]);
+    const tok = el("div", { class: "tok" }, [n.image ? el("img", { src: n.image, alt: "", loading: "lazy", width: "28", height: "28" }) : null, el("div", {}, [el("span", { text: "$" + n.symbol }), el("span", { class: "px", "data-px": n.mint, text: n.priceUsd != null ? window.RG.usd(n.priceUsd) : "" })])]);
     return el("a", { class: "row", href: n.url }, [
       tok,
       el("div", {}, [el("h3", { text: n.headline }), el("p", { class: "sum", text: n.summary })]),

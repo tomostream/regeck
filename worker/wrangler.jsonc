@@ -12,5 +12,7 @@
   ],
   "ai": { "binding": "AI" },
   "triggers": { "crons": ["*/5 * * * *"] },
-  "vars": { "DAILY_CALL_BUDGET": "6000" }
+  "vars": { "DAILY_CALL_BUDGET": "6000" },
+  "durable_objects": { "bindings": [{ "name": "PRICES", "class_name": "PriceHub" }] },
+  "migrations": [{ "tag": "prices-v1", "new_sqlite_classes": ["PriceHub"] }]
 }

@@ -9,7 +9,9 @@ import { bump, PUBLIC_EVENTS, registerInstall, stats } from "./metrics";
 import { card, feed, getNote, latestForMint } from "./notes";
 import { SKILLS } from "./skills";
 import { isMint } from "./util";
+import { pricesFor } from "./prices";
 import { runWatch } from "./watch";
+export { PriceHub } from "./live";
 
 type App = { Bindings: Env };
 const app = new Hono<App>();
@@ -87,6 +89,12 @@ app.get("/v1/skills", (c) => c.json({ skills: SKILLS }));
 
 app.get("/v1/stats", async (c) => c.json(await stats(c.env)));
 
+app.get("/v1/prices", async (c) => {
+  const mints = String(c.req.query("mints") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return c.json({ prices: await pricesFor(c.env, mints), source: "rest", credit: "Data by CoinGecko API" });
+});
+
+
 app.post("/v1/metrics", async (c) => {
   limit(ip(c), "metrics", 60);
   const b = await json(c);
@@ -149,7 +157,12 @@ app.all("/v1/*", () => {
 app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 
 export default {
-  fetch: app.fetch,
+  fetch(req: Request, env: Env, ctx: ExecutionContext) {
+    if (new URL(req.url).pathname === "/v1/live") {
+      return env.PRICES.get(env.PRICES.idFromName("hub")).fetch(req);
+    }
+    return app.fetch(req, env, ctx);
+  },
   async scheduled(_e: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(
       (async () => {

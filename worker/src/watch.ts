@@ -1,6 +1,6 @@
 import type { Env } from "./env";
 import { cacheSet } from "./cache";
-import { cg } from "./cg";
+import { cg, cgSoft } from "./cg";
 import { buildPack } from "./evidence";
 import { bump } from "./metrics";
 import { saveNote } from "./notes";
@@ -20,7 +20,7 @@ export async function noteId(mint: string, t = Date.now()): Promise<string> {
 }
 
 /** Candidates worth explaining, strongest first. Pure, so it is easy to test. */
-export function pickMovers(trending: Pool[], watched: Pool[]): Pool[] {
+export function pickMovers(trending: Pool[], watched: Pool[], fresh: Pool[] = []): Pool[] {
   const seen = new Set<string>();
   const out: { p: Pool; score: number }[] = [];
   const consider = (p: Pool, minMove: number) => {
@@ -33,6 +33,7 @@ export function pickMovers(trending: Pool[], watched: Pool[]): Pool[] {
   };
   for (const p of watched) consider(p, MOVE_PCT_WATCH);
   for (const p of trending) consider(p, MOVE_PCT_TRENDING);
+  for (const p of fresh) consider(p, MOVE_PCT_TRENDING);
   return out.sort((a, b) => b.score - a.score).map((x) => x.p);
 }
 
@@ -50,12 +51,15 @@ async function watchedPools(env: Env): Promise<Pool[]> {
 }
 
 export async function runWatch(env: Env): Promise<{ scanned: number; created: string[] }> {
-  const [trend, watched] = await Promise.all([
+  const [trend, watched, mega] = await Promise.all([
     cg<any>(env, "/onchain/networks/solana/trending_pools?include=base_token&duration=1h&page=1", 240),
     watchedPools(env).catch(() => [] as Pool[]),
+    // New-pool scan. Megafilter's no_honeypot check is not supported on Solana, so it is not used.
+    cgSoft<any>(env, "/onchain/pools/megafilter?networks=solana&page=1&sort=pool_created_at_desc&reserve_in_usd_min=75000&pool_created_hour_min=6&pool_created_hour_max=72&include=base_token", 240).catch(() => null),
   ]);
   const trending = parsePools(trend);
-  const movers = pickMovers(trending, watched);
+  const fresh = parsePools(mega);
+  const movers = pickMovers(trending, watched, fresh);
   const created: string[] = [];
   for (const p of movers) {
     if (created.length >= MAX_NOTES_PER_RUN) break;
@@ -71,6 +75,6 @@ export async function runWatch(env: Env): Promise<{ scanned: number; created: st
       console.error("note failed", p.symbol, String(e));
     }
   }
-  await cacheSet(env, "watch:last", { at: Date.now(), scanned: trending.length + watched.length, movers: movers.length, created: created.length }, 86400);
-  return { scanned: trending.length + watched.length, created };
+  await cacheSet(env, "watch:last", { at: Date.now(), scanned: trending.length + watched.length + fresh.length, trending: trending.length, watchlist: watched.length, megafilter: fresh.length, movers: movers.length, created: created.length, honeypotCheck: false, note: "Megafilter no_honeypot is not supported on Solana, so it was not applied." }, 86400);
+  return { scanned: trending.length + watched.length + fresh.length, created };
 }

@@ -27,6 +27,7 @@
         more();
       }
       $("#feedcredit").replaceWith(credit());
+      if (window.RGLive) window.RGLive.watch(all.map((n) => n.mint));
     } catch (e) {
       list.replaceChildren(el("div", { class: "empty" }, [el("span", { text: "The feed did not load. " }), el("button", { class: "pill", text: "Retry", onclick: loadFeed })]));
     }
@@ -97,5 +98,8 @@
     document.querySelectorAll("#statgrid [data-k]").forEach((b) => (b.textContent = "0"));
   });
 
+  if (window.RGLive) window.RGLive.on((tick) => {
+    document.querySelectorAll('[data-px="'+tick.mint+'"]').forEach((n) => { n.textContent = window.RG.usd(tick.priceUsd); });
+  });
   loadFeed();
 })();

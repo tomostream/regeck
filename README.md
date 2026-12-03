@@ -53,7 +53,7 @@ The web app and the bot use the same API, so a note read in chat is the same not
 
 ## How CoinGecko API is used
 
-Every call goes through a D1 cache and a daily call budget, so the cron and the chat share one predictable footprint. All data shows **Data by CoinGecko API** with the official lockup.
+Every call goes through a D1 cache and a daily call budget, so the cron and the chat share one predictable footprint. All data shows **Data by CoinGecko API** with the official lockup. Live prices use the CoinGecko WebSocket when it holds, and the REST API when it does not. Megafilter powers the new-pool scan; its `no_honeypot` check is not supported on Solana, so Regeck does not claim a honeypot screen.
 
 | Endpoint | What Regeck does with it |
 |---|---|
@@ -66,11 +66,13 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 | `/onchain/networks/solana/tokens/{mint}/top_holders` | Top 10 holder share |
 | `/onchain/categories/{id}/pools` | Peer pools in the same onchain category |
 | `/onchain/search/pools` | Turns a ticker or name into a mint |
+| `/onchain/pools/megafilter` | Finds new Solana pools (6 to 72 hours old, at least $75K liquidity) for the watcher. The `no_honeypot` check is not supported on Solana, so it is not used |
 | `/coins/categories` | Sector move over 24 hours |
 | `/coins/top_gainers_losers` | Rank on the 1h gainers and losers lists |
 | `/coins/{id}` | Links the onchain token to its CoinGecko coin |
 | `/insights` | CoinGecko Coin Insights for the coin |
 | `/news` | Recent stories CoinGecko links to the coin |
+| WebSocket `OnchainSimpleTokenPrice` (G1) | Live USD prices on the feed and note pages, relayed through the Worker so the API key never reaches the browser. Falls back to the tokens/multi REST call if the socket drops |
 
 ## How Solana is used
 
@@ -93,6 +95,8 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 | `POST /v1/install` | Count a Grok Bot install by random id |
 | `GET /v1/buy/quote`, `POST /v1/buy/tx` | Jupiter quote and unsigned transaction |
 | `GET /actions.json`, `GET/POST /api/actions/buy` | Solana Actions (Blink) |
+| `GET /v1/prices?mints=` | Latest USD prices (REST) |
+| `GET /v1/live` | WebSocket of those prices (CoinGecko G1, REST fallback) |
 | `GET /v1/health` | Status and last watch run |
 
 ## Analytics
