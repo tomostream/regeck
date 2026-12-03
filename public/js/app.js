@@ -57,7 +57,7 @@
     const p = document.createElementNS(NS, "path");
     p.setAttribute("d", "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L"));
     p.setAttribute("fill", "none");
-    p.setAttribute("stroke", cls === "up" ? "#62d49a" : cls === "down" ? "#ef7a5a" : "#E0A82E");
+    p.setAttribute("stroke", cls === "up" ? "#14935a" : cls === "down" ? "#d8482b" : "#E0A82E");
     p.setAttribute("stroke-width", "2");
     p.setAttribute("stroke-linejoin", "round");
     p.setAttribute("stroke-linecap", "round");

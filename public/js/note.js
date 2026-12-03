@@ -17,12 +17,12 @@
     const lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
     const x = (i) => (i / (candles.length - 1)) * w;
     const y = (v) => h - padY - ((v - lo) / span) * (h - padY * 2);
-    const color = d === "up" ? "#62d49a" : d === "down" ? "#ef7a5a" : "#E0A82E";
+    const color = d === "up" ? "#14935a" : d === "down" ? "#d8482b" : "#E0A82E";
     for (let g = 0; g < 4; g++) {
       const l = document.createElementNS(NS, "line");
       const gy = padY + (g / 3) * (h - padY * 2);
       l.setAttribute("x1", "0"); l.setAttribute("x2", String(w)); l.setAttribute("y1", gy); l.setAttribute("y2", gy);
-      l.setAttribute("stroke", "rgba(244,238,227,.07)");
+      l.setAttribute("stroke", "rgba(13,13,13,.08)");
       s.append(l);
     }
     const line = candles.map((c, i) => `${x(i).toFixed(1)} ${y(c[1]).toFixed(1)}`).join(" L");

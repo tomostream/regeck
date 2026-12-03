@@ -26,12 +26,12 @@
       const list = d.notes || [];
       if (list.length < 1) throw new Error("empty");
       const full = async (id) => (await api("/v1/notes/" + id)).note;
-      const main = await full(list[0].id);
-      const other = list.find((n) => n.id !== main.id);
-      const ping = other ? await full(other.id) : main;
+      const notes = await Promise.all(list.slice(0, 5).map((n) => full(n.id)));
+      const main = notes[0];
+      const ping = notes[1] || main;
       let quote = null;
       try { const q = await api("/v1/buy/quote?mint=" + main.mint + "&amount=0.1"); quote = { route: q.route, impact: q.priceImpactPct, slip: q.slippageBps }; } catch (e) {}
-      return { main, ping, quote };
+      return { main, ping, quote, notes, feed: list };
     } catch (e) {
       return { main: SNAP.main, ping: SNAP.ping, quote: SNAP.quote };
     }
@@ -110,7 +110,9 @@
     }
   }
 
-  load().then((data) => {
+  const ready = load();
+  window.RGDemo = { ready };
+  ready.then((data) => {
     const steps = build(data);
     if (reduce) { steps.forEach((s) => body.append(s.node())); body.classList.add("static"); return; }
     play(steps, ++run);
