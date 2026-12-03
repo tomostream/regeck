@@ -19,7 +19,7 @@ Once the template is published in Grok Bot, this becomes one tap: copy the templ
 
 ## Buying
 
-Say "Buy 0.1 SOL of $BONK". The bot shows a Jupiter quote (route, price impact, slippage), asks "Confirm buy?", and on yes signs and sends the swap from a dedicated Regeck wallet on your own box. It replies with the transaction signature and a Solscan link, never without a confirmed signature.
+Say "Buy 0.1 SOL of $ANSEM". The bot shows a Jupiter quote (route, price impact, slippage), asks "Confirm buy?", and on yes signs and sends the swap from a dedicated Regeck wallet on your own box. It replies with the transaction signature and a Solscan link, never without a confirmed signature.
 
 The wallet is only set up the first time you ask to buy. The bot asks for its secret key through Grok Bot's secure secret form (`REGECK_WALLET_KEY`). Use a brand new wallet and keep only a small amount in it. Default limits: 0.5 SOL per trade, 3% slippage, 5% price impact. You can also sell, check the balance and withdraw to an address you give, each with a confirmation.
 
@@ -27,12 +27,12 @@ The wallet is only set up the first time you ask to buy. The bot asks for its se
 
 | You say | Regeck call |
 |---|---|
-| Why did $BONK move? | `GET /v1/ask?q=` |
+| Why did $ANSEM move? | `GET /v1/ask?q=` |
 | Any new moves? | `GET /v1/feed?since=` |
 | Show the full note | `GET /v1/notes/{id}` |
 | Who holds $JUP? Any red flags? | `GET /v1/notes/{id}` |
 | Did the whole sector move? | `GET /v1/notes/{id}` |
-| Buy 0.1 SOL of $BONK | Jupiter quote, your confirm, then a swap signed by the Regeck wallet on your own box |
+| Buy 0.1 SOL of $ANSEM | Jupiter quote, your confirm, then a swap signed by the Regeck wallet on your own box |
 | What is the price? | `GET /v1/prices?mints=` |
 | How many people use Regeck? | `GET /v1/stats` |
 

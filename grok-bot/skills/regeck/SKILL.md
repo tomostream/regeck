@@ -15,8 +15,8 @@ Buying comes first because it is the action people want. Everything else is the 
 
 | Owner says | Call | Use from the reply |
 |---|---|---|
-| "Buy 0.1 SOL of $BONK" | resolve the mint with `GET /v1/ask?q=`, then follow "Buying" below | the wallet script, never the API, handles money |
-| "Why did $BONK move?", a mint address | `GET /v1/ask?q=<their words>` | `answer`, `note.url`, `note.ch1h` |
+| "Buy 0.1 SOL of $ANSEM" | resolve the mint with `GET /v1/ask?q=`, then follow "Buying" below | the wallet script, never the API, handles money |
+| "Why did $ANSEM move?", a mint address | `GET /v1/ask?q=<their words>` | `answer`, `note.url`, `note.ch1h` |
 | "Find WIF", "search BONK" | `GET /v1/ask?q=<name>` | the resolved token and its note |
 | "Any new moves?", "what is trending?" | `GET /v1/feed?limit=5` (add `&since=<ms>` for only newer ones) | each note's `headline`, `summary`, `url` |
 | "What is the price?" | `GET /v1/prices?mints=<mint>` | `priceUsd`, `ch24h` |

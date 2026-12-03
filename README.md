@@ -2,7 +2,7 @@
 
 # Regeck
 
-**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it with no code and ask "why did $BONK move?" in the chat. You get a short note where every number links to its source, and you can buy right there: say "Buy 0.1 SOL of $BONK", see the Jupiter quote, confirm, and get the Solscan link. The bot trades from a dedicated Regeck wallet on your own box. A routine watches the market 24/7 and pings you when something on your list moves.
+**Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it with no code and ask "why did $ANSEM move?" in the chat. You get a short note where every number links to its source, and you can buy right there: say "Buy 0.1 SOL of $ANSEM", see the Jupiter quote, confirm, and get the Solscan link. The bot trades from a dedicated Regeck wallet on your own box. A routine watches the market 24/7 and pings you when something on your list moves.
 
 Most agents ship on their own app and start with zero users. Regeck starts inside Grok Bot, where the users already are. Most Grok Bot bots today do calendar, email and chores. Regeck brings web3 market analysis, live CoinGecko data and in-chat buying.
 
@@ -31,12 +31,12 @@ Static files in [`public/`](public), served from the `site` branch on Hostinger.
 
 | You say | What Regeck does |
 |---|---|
-| Why did $BONK move? | Builds a fresh evidence pack and answers in a few sourced sentences |
+| Why did $ANSEM move? | Builds a fresh evidence pack and answers in a few sourced sentences |
 | Any new moves? | Lists the newest notes Regeck wrote on its own |
 | Show the full note | Every figure with its source and the price chart |
 | Who holds $JUP? Any red flags? | Top holders, mint and freeze authority, thin liquidity |
 | Did the whole sector move? | Compares the token with its CoinGecko and onchain categories |
-| Buy 0.1 SOL of $BONK | Jupiter quote, "Confirm buy?", then a swap signed by your Regeck wallet and a Solscan link. The key stays on your box |
+| Buy 0.1 SOL of $ANSEM | Jupiter quote, "Confirm buy?", then a swap signed by your Regeck wallet and a Solscan link. The key stays on your box |
 | Tell me when a token I follow moves | A routine checks the feed every 30 minutes and only speaks up when needed |
 
 ## Why we built on Grok Bot
