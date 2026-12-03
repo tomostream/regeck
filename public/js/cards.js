@@ -100,10 +100,10 @@
     })();
 
     // Data behind it: holders, authority, news, pools
-    const want = ["top 10 holders", "holders", "mint authority", "freeze authority", "gt score", "news", "top pool liq", "largest trade"];
+    const want = ["top 10 holders", "holders", "mint authority", "freeze authority", "gt score", "top pool liq", "market cap", "buy share", "largest trade", "news"];
     const pool = [];
     for (const x of [n]) for (const l of want) { const f = fact(x, l); if (f && !pool.some((p) => p.label === f.label)) pool.push({ ...f, sym: x.symbol }); }
-    const rows = pool.slice(0, 5);
+    const rows = pool.slice(0, 8);
     $("#chold").replaceChildren(el("div", { class: "bub" }, [kv(rows.map((f) => [f.label, f.value.length > 28 ? f.value.slice(0, 26) + "..." : f.value]))]), el("div", { class: "pills" }, [el("span", { class: "pillb", text: "Every figure links to its source" })]));
   });
 })();
