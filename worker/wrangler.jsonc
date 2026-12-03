@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "regeck",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "assets": { "directory": "../public", "binding": "ASSETS", "run_worker_first": ["/v1/*", "/api/*", "/actions.json", "/n/*"], "not_found_handling": "404-page" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "regeck", "database_id": "2156ffd3-8d36-4a9c-9d85-7599036fa94f", "migrations_dir": "migrations" }
+  ],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": { "DAILY_CALL_BUDGET": "6000" }
+}
