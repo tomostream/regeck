@@ -15,11 +15,11 @@ The site is a showcase: the animated chat, the skills and the read-only feed of 
 
 Built for the Superteam x CoinGecko Long Tail hackathon, AI Agents track.
 
-![Home](docs/screens/home-hero.png)
+![Home](docs/screens/home-desktop.png)
 
-| A note | On a phone |
-|---|---|
-| ![Note](docs/screens/note-desktop.png) | ![Mobile](docs/screens/home-mobile.png) |
+| The chat, welcome to buy quote | A note | On a phone |
+|---|---|---|
+| ![Chat](docs/screens/chat-flow.png) | ![Note](docs/screens/note-desktop.png) | ![Mobile](docs/screens/home-mobile.png) |
 
 ## What it does inside Grok Bot
 
