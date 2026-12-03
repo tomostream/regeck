@@ -1,5 +1,7 @@
 # Regeck for Grok Bot
 
+**[Add Regeck to your Grok Bot](https://x.ai/bot/LtckSynBjGbf7CCSH6Typ)**
+
 Regeck is built on Grok Bot with CoinGecko API data. Add it to your Grok Bot and it can explain why any Solana token moved, with sourced numbers, and ping you when something on your watchlist moves hard. No code, no API key, no server.
 
 ## What is in here

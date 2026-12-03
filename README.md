@@ -2,6 +2,8 @@
 
 # Regeck
 
+**[Add Regeck to your Grok Bot](https://x.ai/bot/LtckSynBjGbf7CCSH6Typ)**
+
 **Regeck is a Grok Bot that explains why Solana tokens move, built on Grok Bot with CoinGecko API data.** Add it with no code and ask "why did $ANSEM move?" in the chat. You get a short note where every number links to its source, and you can buy right there: say "Buy 0.1 SOL of $ANSEM", see the Jupiter quote, confirm, and get the Solscan link. The bot trades from a dedicated Regeck wallet on your own box. A routine watches the market 24/7 and pings you when something on your list moves.
 
 Most agents ship on their own app and start with zero users. Regeck starts inside Grok Bot, where the users already are. Most Grok Bot bots today do calendar, email and chores. Regeck brings web3 market analysis, live CoinGecko data and in-chat buying.
