@@ -69,8 +69,9 @@ Every call goes through a D1 cache and a daily call budget, so the cron and the 
 | Endpoint | What Regeck does with it |
 |---|---|
 | `/onchain/networks/solana/trending_pools` | Finds candidates every 5 minutes |
+| `/onchain/networks/solana/tokens/{mint}` | Token price, FDV or market cap, 24h volume, and the listed top pool. Used so those figures do not come from a stale curve |
 | `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools` | Checks the watchlist in one call |
-| `/onchain/networks/solana/tokens/{mint}/pools` | Picks the deepest pool, spots new pools |
+| `/onchain/networks/solana/tokens/{mint}/pools` | Lists pools; Regeck drops a pump-fun bonding curve after migration and any zero-volume pool when a live one exists, then ranks by 24h volume (liquidity as a tie-break). The token endpoint's top pool or a graduated destination is preferred if it passes those filters |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | Draws the 6 hour chart, measures volume against prior hours |
 | `/onchain/networks/solana/pools/{pool}/trades` | Buy share, largest trade, whale versus broad flow |
 | `/onchain/networks/solana/tokens/{mint}/info` | Holder count, GT score, mint and freeze authority, categories |

@@ -6,10 +6,13 @@ import { ask } from "./ask";
 import { ACTION_HEADERS, actionMeta, AMOUNTS, buildBuyTx, quote } from "./buy";
 import { cacheGet, cacheSweep } from "./cache";
 import { bump, PUBLIC_EVENTS, registerInstall, stats } from "./metrics";
-import { card, feed, getNote, latestForMint } from "./notes";
+import { card, feed, getNote, latestForMint, saveNote } from "./notes";
+import { buildPack } from "./evidence";
+import { composeNote } from "./writer";
 import { SKILLS } from "./skills";
 import { isMint } from "./util";
 import { pricesFor } from "./prices";
+import { tokenCard } from "./token";
 import { runWatch } from "./watch";
 export { PriceHub } from "./live";
 
@@ -64,9 +67,21 @@ app.get("/v1/feed", async (c) => {
 });
 
 app.get("/v1/notes/:id", async (c) => {
-  const n = await getNote(c.env, c.req.param("id").slice(0, 20));
+  let n = await getNote(c.env, c.req.param("id").slice(0, 20));
   if (!n) throw new HttpError(404, "not_found", "That note does not exist.");
-  return c.json({ note: n, credit: "Data by CoinGecko API" });
+  let token = null;
+  try { token = await tokenCard(c.env, n.mint); } catch { token = null; }
+  // Old notes may still point at a dead bonding curve or a quieter pool. Rebuild in place.
+  if (token?.pool && n.pool && token.pool !== n.pool) {
+    try {
+      const pack = await buildPack(c.env, n.mint);
+      n = await composeNote(c.env, pack, n.id, n.origin);
+      await saveNote(c.env, n);
+    } catch (e) {
+      console.error("note refresh failed", n.id, String(e));
+    }
+  }
+  return c.json({ note: n, token, credit: "Data by CoinGecko API" });
 });
 
 app.get("/v1/token/:mint/latest", async (c) => {
@@ -74,6 +89,13 @@ app.get("/v1/token/:mint/latest", async (c) => {
   if (!isMint(m)) throw new HttpError(400, "bad_mint");
   const n = await latestForMint(c.env, m, 7 * 86400_000);
   return c.json({ note: n ? card(n) : null });
+});
+
+app.get("/v1/token/:mint", async (c) => {
+  const m = c.req.param("mint");
+  if (!isMint(m)) throw new HttpError(400, "bad_mint");
+  limit(ip(c), "token", 30);
+  return c.json({ token: await tokenCard(c.env, m), credit: "Data by CoinGecko API" });
 });
 
 const handleAsk = async (c: any, q: string) => {

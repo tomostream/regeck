@@ -84,20 +84,79 @@
     ]);
   }
 
+
+  function ageLabel(ms) {
+    if (!ms) return null;
+    const h = Math.max(0, Math.round((Date.now() - ms) / 3600_000));
+    if (h < 48) return h + " h";
+    const d = Math.round(h / 24);
+    return d + (d === 1 ? " day" : " days");
+  }
+
+  function tokenHeader(n, t) {
+    const mint = (t && t.mint) || n.mint;
+    const name = (t && t.name) || n.name;
+    const symbol = (t && t.symbol) || n.symbol;
+    const image = (t && t.image) || n.image;
+    const copy = el("button", { type: "button", "aria-label": "Copy contract address", text: "Copy", onclick: () => {
+      navigator.clipboard?.writeText(mint).then(() => { copy.textContent = "Copied"; setTimeout(() => (copy.textContent = "Copy"), 1500); });
+    } });
+    const socials = ((t && t.links) || []).map((l) => el("a", { href: l.url, target: "_blank", rel: "noopener", text: l.label }));
+    const kpis = [];
+    const add = (label, value, href) => {
+      if (value == null || value === "") return;
+      const val = href ? el("a", { href, target: "_blank", rel: "noopener", text: value }) : el("b", { text: value });
+      kpis.push(el("div", {}, [el("span", { text: label }), val]));
+    };
+    if (t) {
+      if (t.priceUsd != null) add("Price", usd(t.priceUsd));
+      if (t.mcap != null) add("Market cap", usd(t.mcap));
+      else if (t.fdv != null) add("FDV", usd(t.fdv));
+      if (t.liquidity != null) add("Liquidity", usd(t.liquidity));
+      if (t.vol24h != null) add("24h volume", usd(t.vol24h));
+      if (t.pool && t.poolUrl) add(t.dex ? t.dex + " pool" : "Pool", t.pool.slice(0, 4) + "..." + t.pool.slice(-4), t.poolUrl);
+      const poolAge = ageLabel(t.poolCreatedAt);
+      const tokAge = ageLabel(t.tokenCreatedAt);
+      if (tokAge && poolAge && Math.abs((t.tokenCreatedAt || 0) - (t.poolCreatedAt || 0)) > 3600_000) {
+        add("Token age", tokAge);
+        add("Pool age", poolAge);
+      } else if (tokAge || poolAge) {
+        add("Age", tokAge || poolAge);
+      }
+    }
+    return el("div", { class: "tokbar" }, [
+      el("div", { class: "tokid" }, [
+        image ? el("img", { src: image, alt: "" }) : el("span", { class: "tokph", text: (symbol || "?").slice(0, 1) }),
+        el("div", {}, [
+          el("strong", { text: name }),
+          el("em", { text: "$" + symbol }),
+        ]),
+      ]),
+      el("div", { class: "ca" }, [
+        el("code", { text: mint }),
+        copy,
+        el("a", { href: (t && t.solscan) || ("https://solscan.io/token/" + mint), target: "_blank", rel: "noopener", text: "Solscan" }),
+      ]),
+      socials.length ? el("div", { class: "socials" }, socials) : null,
+      kpis.length ? el("div", { class: "kpis" }, kpis) : null,
+    ]);
+  }
+
   async function load() {
     try {
-      const { note: n } = await api("/v1/notes/" + encodeURIComponent(id));
+      const { note: n, token: t } = await api("/v1/notes/" + encodeURIComponent(id));
       const d = dir(n.ch1h);
       document.title = `${n.headline} · Regeck`;
       $("#crumb").textContent = "$" + n.symbol;
       const svg = chart(n.candles, d);
       const first = n.candles && n.candles[0];
+      const bar = tokenHeader(n, t);
       const head = el("div", { class: "nhead" }, [
         el("div", {}, [
-          el("div", { class: "ntok" }, [n.image ? el("img", { src: n.image, alt: "" }) : null, el("span", { text: `${n.name} · written ${ago(n.createdAt)}` })]),
+          el("div", { class: "ntok" }, [el("span", { text: `Note written ${ago(n.createdAt)}` })]),
           el("h1", { text: n.headline }),
         ]),
-        el("div", { class: "nmove" }, [el("b", { class: d, text: pct(n.ch1h) }), el("span", { text: `1h · ${pct(n.ch24h)} 24h · ${usd(n.priceUsd)}` })]),
+        el("div", { class: "nmove" }, [el("b", { class: d, text: pct(n.ch1h) }), el("span", { text: `1h · ${pct(n.ch24h)} 24h · ${usd((t && t.priceUsd) != null ? t.priceUsd : n.priceUsd)}` })]),
       ]);
       const main = el("div", {}, [
         el("div", { class: "chartbox" }, [svg, el("div", { class: "meta" }, [el("span", { text: first ? "Last 6 hours, 5 min candles" : "No chart data" }), el("span", { text: svg.dataset.lo ? `Low ${svg.dataset.lo} · High ${svg.dataset.hi}` : "" })]), credit()]),
@@ -117,20 +176,27 @@
         window.RGLive.watch([n.mint]);
         window.RGLive.on((tick, st) => {
           if (tick.mint !== n.mint) return;
+          const px = window.RG.usd(tick.priceUsd);
           const b = head.querySelector(".nmove span");
           if (b) {
             const bits = b.textContent.split(" · ");
-            bits[bits.length - 1] = window.RG.usd(tick.priceUsd);
+            bits[bits.length - 1] = px;
             b.textContent = bits.join(" · ");
             b.classList.add("px", "flash");
             setTimeout(() => b.classList.remove("flash"), 400);
+          }
+          for (const row of bar.querySelectorAll(".kpis div")) {
+            if (row.querySelector("span")?.textContent === "Price") {
+              const v = row.querySelector("b");
+              if (v) v.textContent = px;
+            }
           }
           const lab = st.source === "ws" ? "Live via CoinGecko WebSocket" : "Live via CoinGecko API";
           live.className = "live on" + (st.source === "rest" ? " rest" : "");
           live.querySelector("span").textContent = lab;
         });
       }
-      root.replaceChildren($(".crumbs"), head, el("div", { class: "ngrid" }, [main, side]));
+      root.replaceChildren($(".crumbs"), bar, head, el("div", { class: "ngrid" }, [main, side]));
     } catch (e) {
       root.replaceChildren($(".crumbs"), el("h1", { text: "Note not found" }), el("p", { class: "summary", text: e.message }), el("a", { class: "btn", href: "/", text: "Back to Regeck" }));
     }

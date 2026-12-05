@@ -57,6 +57,55 @@ export function parsePools(json: any): Pool[] {
   return (json?.data ?? []).map((p: any) => parsePool(p, inc)).filter(Boolean) as Pool[];
 }
 
+/** Pump.fun bonding-curve DEX id. After graduation this pool often keeps a stale reserve and a frozen price. */
+export const PUMPFUN_CURVE = "pump-fun";
+
+export const isCurvePool = (p: Pool): boolean => (p.dex ?? "").toLowerCase() === PUMPFUN_CURVE;
+
+/**
+ * Pick the pool to quote, chart and link.
+ * Drop a pump-fun bonding curve when any other pool exists (the token has migrated).
+ * Drop zero 24h-volume pools when at least one pool is still trading.
+ * Rank the rest by 24h volume, then by liquidity. `prefer` (token endpoint top pool, or a
+ * graduated destination) wins if it survives those filters.
+ */
+export function pickMainPool(pools: Pool[], prefer?: string | null): Pool | null {
+  if (!pools.length) return null;
+  const rest = pools.filter((p) => !isCurvePool(p));
+  let list = rest.length ? rest : pools.slice();
+  const live = list.filter((p) => p.vol24h > 0);
+  if (live.length) list = live;
+  if (prefer) {
+    const id = prefer.replace(/^solana_/, "");
+    const hit = list.find((p) => p.pool === id);
+    if (hit) return hit;
+  }
+  list.sort((a, b) => b.vol24h - a.vol24h || b.liquidity - a.liquidity);
+  return list[0];
+}
+
+/** Short DEX name for display. Unknown ids are returned as-is. */
+export function tidyDex(id: string | null | undefined): string | null {
+  if (!id) return null;
+  const k = id.toLowerCase();
+  const names: Record<string, string> = {
+    "pump-fun": "Pump.fun",
+    pumpswap: "PumpSwap",
+    raydium: "Raydium",
+    "raydium-cpmm": "Raydium",
+    "raydium-clmm": "Raydium",
+    orca: "Orca",
+    whirlpool: "Orca",
+    meteora: "Meteora",
+    "meteora-dlmm": "Meteora",
+    "meteora-damm-v2": "Meteora",
+    phoenix: "Phoenix",
+    lifinity: "Lifinity",
+  };
+  return names[k] ?? id;
+}
+
+
 /** Volume in the last hour against the average hour of the 23 before it. */
 export function volumeMultiple(p: Pool): number {
   const prior = Math.max(p.vol24h - p.vol1h, 0) / 23;

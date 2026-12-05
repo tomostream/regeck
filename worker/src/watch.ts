@@ -4,7 +4,7 @@ import { cg, cgSoft } from "./cg";
 import { buildPack } from "./evidence";
 import { bump } from "./metrics";
 import { saveNote } from "./notes";
-import { parsePools, SKIP, volumeMultiple, WATCH, type Pool } from "./pools";
+import { parsePools, pickMainPool, SKIP, volumeMultiple, WATCH, type Pool } from "./pools";
 import { sha256hex } from "./util";
 import { composeNote } from "./writer";
 
@@ -44,7 +44,7 @@ async function watchedPools(env: Env): Promise<Pool[]> {
   const best = new Map<string, Pool>();
   for (const tok of j?.data ?? []) {
     const mint: string = tok?.attributes?.address;
-    const p = pools.filter((x) => x.mint === mint).sort((a, b) => b.liquidity - a.liquidity)[0];
+    const p = pickMainPool(pools.filter((x) => x.mint === mint));
     if (p) best.set(mint, { ...p, symbol: tok.attributes.symbol ?? p.symbol, name: tok.attributes.name ?? p.name });
   }
   return [...best.values()];

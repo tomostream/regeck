@@ -1,7 +1,7 @@
 import type { Env } from "./env";
 import { HttpError } from "./env";
 import { cg, cgSoft, links } from "./cg";
-import { parsePools, volumeMultiple, type Pool } from "./pools";
+import { parsePools, pickMainPool, volumeMultiple, type Pool } from "./pools";
 import { fmtMult, fmtPct, fmtShare, fmtUsd, num } from "./util";
 
 /** One checkable figure. Every number Regeck writes must come from one of these. */
@@ -32,7 +32,9 @@ export interface Pack {
   candles: [number, number][]; // [ms, close], oldest first
   trades: { n: number; minutes: number; buyShare: number | null; largestShare: number | null; largestUsd: number | null } | null;
   newPool: { dex: string | null; hours: number; liquidity: number } | null;
-  holders: { count: number | null; top10: number | null; top1: number | null } | null;
+  holders: { count: number | null; top10: number | null; top1: number | null; excludedPools?: boolean } | null;
+  fdv: number | null;
+  vol24h: number;
   flags: { mintAuthority: boolean | null; freezeAuthority: boolean | null; gtScore: number | null; honeypot: string | null };
   category: { id: string; name: string; ch24h: number } | null;
   peers: { id: string; name: string; n: number; up: number; medianH1: number } | null;
@@ -53,24 +55,31 @@ const ECOSYSTEM = /ecosystem|index|portfolio|made in|launchpad|binance|coinbase|
 
 const tidySymbol = (raw: string) => { const s = raw.replace(/^\$+/, "").trim() || raw; return (s.length <= 10 && /^[A-Za-z0-9]+$/.test(s) ? s.toUpperCase() : s).slice(0, 24); };
 
-export async function topPool(env: Env, mint: string): Promise<{ pools: Pool[]; top: Pool }> {
-  const j = await cg<any>(env, `/onchain/networks/solana/tokens/${mint}/pools?include=base_token&page=1`, 120);
+export async function topPool(env: Env, mint: string): Promise<{ pools: Pool[]; top: Pool; token: any | null }> {
+  const [j, tok] = await Promise.all([
+    cg<any>(env, `/onchain/networks/solana/tokens/${mint}/pools?include=base_token&page=1`, 120),
+    cgSoft<any>(env, `/onchain/networks/solana/tokens/${mint}`, 120),
+  ]);
   const pools = parsePools(j).filter((p) => p.mint === mint);
   if (!pools.length) throw new HttpError(404, "token_not_found", "I could not find a Solana pool for that token.");
-  pools.sort((a, b) => b.liquidity - a.liquidity);
-  return { pools, top: pools[0] };
+  const dest = tok?.data?.attributes?.launchpad_details?.migrated_destination_pool_address;
+  const listed = tok?.data?.relationships?.top_pools?.data?.[0]?.id;
+  const top = pickMainPool(pools, dest || listed);
+  if (!top) throw new HttpError(404, "token_not_found", "I could not find a Solana pool for that token.");
+  return { pools, top, token: tok };
 }
 
 export async function buildPack(env: Env, mint: string): Promise<Pack> {
-  const { pools, top } = await topPool(env, mint);
+  const { pools, top, token: tok } = await topPool(env, mint);
   const p = top;
+  const ta = tok?.data?.attributes ?? {};
   const now = Date.now();
 
   const [ohlcv, trades, info, holders, gainers, categories, news] = await Promise.all([
     cgSoft<any>(env, `/onchain/networks/solana/pools/${p.pool}/ohlcv/minute?aggregate=5&limit=72&currency=usd`, 240),
     cgSoft<any>(env, `/onchain/networks/solana/pools/${p.pool}/trades`, 180),
     cgSoft<any>(env, `/onchain/networks/solana/tokens/${mint}/info`, 3600),
-    cgSoft<any>(env, `/onchain/networks/solana/tokens/${mint}/top_holders?holders=10`, 3600),
+    cgSoft<any>(env, `/onchain/networks/solana/tokens/${mint}/top_holders?holders=40`, 3600),
     cgSoft<any>(env, `/coins/top_gainers_losers?vs_currency=usd&duration=1h&top_coins=1000`, 300),
     cgSoft<any[]>(env, `/coins/categories`, 1800),
     cgSoft<any[]>(env, `/news?per_page=20&page=1`, 600),
@@ -119,11 +128,14 @@ export async function buildPack(env: Env, mint: string): Promise<Pack> {
   const fresh = pools.filter((x) => x.createdAt && now - x.createdAt < 24 * 3600_000 && x.liquidity >= 10_000).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))[0];
   const newPool = fresh ? { dex: fresh.dex, hours: Math.max(1, Math.round((now - (fresh.createdAt ?? now)) / 3600_000)), liquidity: fresh.liquidity } : null;
 
-  // Holders.
+  // Holders. Skip bonding-curve, pool and burn accounts so concentration is about wallets.
   const dist = ia.holders?.distribution_percentage ?? null;
-  const hl: any[] = holders?.data?.attributes?.holders ?? [];
-  const top10 = hl.length ? hl.slice(0, 10).reduce((s, h) => s + num(h.percentage), 0) : dist?.top_10 != null ? num(dist.top_10) : null;
-  const hold = ia.holders || hl.length ? { count: ia.holders?.count ?? null, top10, top1: hl.length ? num(hl[0].percentage) : null } : null;
+  const hl: any[] = holders?.data?.attributes?.holders ?? holders?.data ?? [];
+  const holdClean = cleanHolders(Array.isArray(hl) ? hl : [], pools.map((x) => x.pool));
+  const top10 = holdClean.top10 ?? (dist?.top_10 != null && !holdClean.excluded ? num(dist.top_10) : null);
+  const hold = ia.holders || holdClean.used || holdClean.top10 != null
+    ? { count: ia.holders?.count ?? null, top10, top1: holdClean.top1, excludedPools: holdClean.excluded > 0 }
+    : null;
 
   // Sector: the CoinGecko category with market data that best matches this coin.
   let category: Pack["category"] = null;
@@ -175,12 +187,14 @@ export async function buildPack(env: Env, mint: string): Promise<Pack> {
     dex: p.dex,
     coinId,
     image: typeof ia.image_url === "string" && ia.image_url.startsWith("https://") ? ia.image_url : null,
-    priceUsd: p.priceUsd,
+    priceUsd: num(ta.price_usd) || p.priceUsd,
     ch1h: p.ch1h,
     ch6h: p.ch6h,
     ch24h: p.ch24h,
     liquidity: p.liquidity,
-    mcap: p.mcap ?? p.fdv,
+    mcap: ta.market_cap_usd != null ? num(ta.market_cap_usd) : p.mcap,
+    fdv: ta.fdv_usd != null ? num(ta.fdv_usd) : p.fdv,
+    vol24h: num(ta.volume_usd?.h24) || p.vol24h,
     volMult: volumeMultiple(p),
     candles,
     trades: tr,
@@ -212,7 +226,9 @@ export function factsFor(k: Pack): Fact[] {
   add("1h change", fmtPct(k.ch1h), "Top pool", poolEp, links.pool(k.pool));
   add("24h change", fmtPct(k.ch24h), "Top pool", poolEp, links.pool(k.pool));
   add("Top pool liquidity", fmtUsd(k.liquidity), "Top pool", poolEp, links.pool(k.pool));
-  if (k.mcap) add("Market cap", fmtUsd(k.mcap), "Top pool", poolEp, links.pool(k.pool));
+  if (k.mcap) add("Market cap", fmtUsd(k.mcap), "Token", "/onchain/networks/solana/tokens/{mint}", links.token(k.mint));
+  else if (k.fdv) add("FDV", fmtUsd(k.fdv), "Token", "/onchain/networks/solana/tokens/{mint}", links.token(k.mint));
+  if (k.vol24h > 0) add("24h volume", fmtUsd(k.vol24h), "Top pool", poolEp, links.pool(k.pool));
   if (k.volMult > 0) add("Volume vs prior hours", fmtMult(k.volMult), "Top pool", poolEp, links.pool(k.pool));
   const tEp = `/onchain/networks/solana/pools/{pool}/trades`;
   const win = k.trades && k.trades.minutes < 55 ? `last ${k.trades.minutes} min` : "1h";
@@ -229,7 +245,7 @@ export function factsFor(k: Pack): Fact[] {
     add(`${k.peers.name} median, 1h`, fmtPct(k.peers.medianH1), "Onchain category", "/onchain/categories/{id}/pools", links.gtCategory(k.peers.id));
   }
   if (k.gainers) add(`Rank on CoinGecko top ${k.gainers.list}, 1h`, `#${k.gainers.rank}`, "Top gainers and losers", "/coins/top_gainers_losers", links.gainers());
-  if (k.holders?.top10 != null) add("Top 10 holders", `${k.holders.top10.toFixed(1)}%`, "Top holders", "/onchain/networks/solana/tokens/{mint}/top_holders", links.token(k.mint));
+  if (k.holders?.top10 != null) add(k.holders.excludedPools ? "Top 10 holders, excluding pools" : "Top 10 holders", `${k.holders.top10.toFixed(1)}%`, "Top holders", "/onchain/networks/solana/tokens/{mint}/top_holders", links.token(k.mint));
   if (k.holders?.count != null) add("Holders", k.holders.count.toLocaleString("en-US"), "Token info", "/onchain/networks/solana/tokens/{mint}/info", links.token(k.mint));
   if (k.flags.mintAuthority != null) add("Mint authority", k.flags.mintAuthority ? "live" : "revoked", "Token info", "/onchain/networks/solana/tokens/{mint}/info", links.token(k.mint));
   if (k.flags.freezeAuthority != null) add("Freeze authority", k.flags.freezeAuthority ? "live" : "revoked", "Token info", "/onchain/networks/solana/tokens/{mint}/info", links.token(k.mint));
@@ -237,4 +253,26 @@ export function factsFor(k: Pack): Fact[] {
   if (k.insight) add("Coin Insight", k.insight.title, "CoinGecko Coin Insights", "/insights", k.coinId ? links.coin(k.coinId) : links.token(k.mint));
   if (k.news) add("News", k.news.title, k.news.source, "/news", k.news.url);
   return f;
+}
+
+const BURN = new Set(["1nc1nerator11111111111111111111111111111111", "11111111111111111111111111111111"]);
+const SKIP_LABEL = /bonding.?curve|liquidity pool|pool vault|\bamm\b|\bburn\b|dead address|locker/i;
+
+export function cleanHolders(raw: any[], poolAddrs: string[]): { top10: number | null; top1: number | null; excluded: number; used: number } {
+  const pools = new Set(poolAddrs.map((a) => a.toLowerCase()));
+  const kept: any[] = [];
+  let excluded = 0;
+  for (const h of raw) {
+    const addr = String(h?.address ?? h?.attributes?.address ?? "").trim();
+    const label = String(h?.label ?? h?.attributes?.label ?? "");
+    if ((addr && (BURN.has(addr) || pools.has(addr.toLowerCase()))) || (label && SKIP_LABEL.test(label))) {
+      excluded++;
+      continue;
+    }
+    kept.push(h);
+  }
+  const top = kept.slice(0, 10);
+  const pct = (h: any) => num(h?.percentage ?? h?.attributes?.percentage);
+  const top10 = top.length ? top.reduce((s, h) => s + pct(h), 0) : null;
+  return { top10, top1: top.length ? pct(top[0]) : null, excluded, used: kept.length };
 }

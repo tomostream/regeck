@@ -4,7 +4,7 @@ import { cg } from "./cg";
 import { buildPack } from "./evidence";
 import { bump } from "./metrics";
 import { card, latestForMint, saveNote } from "./notes";
-import { KNOWN, parsePools } from "./pools";
+import { KNOWN, parsePools, pickMainPool } from "./pools";
 import { isMint } from "./util";
 import { noteId } from "./watch";
 import { composeNote, type Note } from "./writer";
@@ -32,9 +32,16 @@ export async function resolveMint(env: Env, q: string): Promise<string> {
   const bySymbol = all.filter((p) => p.symbol.toLowerCase() === lc);
   const exact = bySymbol.length ? bySymbol : all.filter((p) => p.name.toLowerCase() === lc);
   if (!exact.length) throw new HttpError(404, "token_not_found", `I could not find a Solana token called ${q}. Try its mint address.`);
-  // Deepest liquidity wins: copycats share tickers but rarely the money.
-  exact.sort((a, b) => b.liquidity - a.liquidity || b.vol24h - a.vol24h);
-  return exact[0].mint;
+  // One live pool per mint, then the token whose pool has the most 24h volume. Stale curves lose.
+  const byMint = new Map<string, typeof exact>();
+  for (const p of exact) {
+    const arr = byMint.get(p.mint) ?? [];
+    arr.push(p);
+    byMint.set(p.mint, arr);
+  }
+  const best = [...byMint.values()].map((ps) => pickMainPool(ps)).filter((p): p is NonNullable<typeof p> => !!p);
+  best.sort((a, b) => b.vol24h - a.vol24h || b.liquidity - a.liquidity);
+  return best[0].mint;
 }
 
 export async function ask(env: Env, text: string): Promise<{ answer: string; note: ReturnType<typeof card>; fresh: boolean }> {
